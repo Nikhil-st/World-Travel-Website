@@ -49,6 +49,7 @@ databases:
   - name: tripdesk-db
     plan: free
     region: singapore
-    databaseName: tripdesk
-    user: tripdesk
+    databaseName: tripdesk_db
+    user: tripdesk_db_user
+    postgresMajorVersion: "16"
     ipAllowList: []
