@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Page not found · {{ SITE_NAME }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<section class="band"><div class="wrap narrow confirm">
+  <p class="ref" style="color:var(--ink)">404</p>
+  <h1>This page has flown off course</h1>
+  <p class="muted" style="margin-inline:auto">The link may be old, or the trip is no longer available. Try searching for where you'd like to go.</p>
+  <form class="search-box" action="{% url 'destination-list' %}" method="get" role="search" style="grid-template-columns:minmax(0,1fr) auto;max-width:560px;margin:20px auto 0">
+    <label>Where to?<input type="search" name="q" maxlength="100" placeholder="Try Bali, Paris, Kerala…" id="nf-q" autocomplete="off" data-suggest></label>
+    <button type="submit">Search</button>
+  </form>
+  <div class="actions"><a class="btn ghost" href="/">Back to home</a></div>
+</div></section>
+{% endblock %}

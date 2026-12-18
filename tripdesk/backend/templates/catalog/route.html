@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Cheap flights from {{ r.origin.city }} to {{ r.destination.city }}</h1>
+  {% if cheapest %}<p class="price-hint">Fares from <strong>${{ cheapest }}</strong> round the clock — all taxes &amp; fees shown upfront.</p>{% endif %}
+</section>
+<section class="wrap two-col">
+  <div>
+    <h2>Sample fares this month</h2>
+    <table class="fares">
+      <thead><tr><th>Airline</th><th>Stops</th><th>Duration</th><th>From</th></tr></thead>
+      <tbody>
+      {% for o in offers %}
+        <tr><td>{{ o.carrier_name }}</td><td>{% if o.stops %}{{ o.stops }} stop{{ o.stops|pluralize }}{% else %}Nonstop{% endif %}</td>
+        <td>{% widthratio o.duration_minutes 60 1 %}h</td><td>${{ o.total }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="muted">Indicative prices for travel ~3 weeks out. Final fare confirmed by your agent before payment.</p>
+    {% if r.body %}<div class="prose">{{ r.body|linebreaks }}</div>{% endif %}
+    {% if r.faqs %}
+    <h2>Frequently asked questions</h2>
+    {% for f in r.faqs %}<details><summary>{{ f.q }}</summary><p>{{ f.a }}</p></details>{% endfor %}
+    {% endif %}
+  </div>
+  <div>{% include "catalog/_lead_form.html" with origin=r.origin.city destination=r.destination.city %}</div>
+</section>
+{% endblock %}

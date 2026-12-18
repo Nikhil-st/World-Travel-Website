@@ -1,0 +1,23 @@
+<form method="post" action="{% url 'book' %}" class="booking-form" novalidate data-booking-form>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  {% if form.errors and not form.non_field_errors %}<div class="form-errors" role="alert">Please fix the highlighted fields below.</div>{% endif %}
+  <div class="form-grid" style="margin-top:10px">
+    {% with f=form.full_name %}<div class="full {% if f.errors %}field-error{% endif %}"><label for="{{ f.id_for_label }}">{{ f.label }} *{{ f }}</label>{{ f.errors }}</div>{% endwith %}
+    {% with f=form.email %}<div class="{% if f.errors %}field-error{% endif %}"><label for="{{ f.id_for_label }}">Email *{{ f }}</label>{{ f.errors }}</div>{% endwith %}
+    {% with f=form.phone %}<div class="{% if f.errors %}field-error{% endif %}"><label for="{{ f.id_for_label }}">{{ f.label }}{{ f }}</label>{{ f.errors }}</div>{% endwith %}
+    {% with f=form.destination %}<div class="full {% if f.errors %}field-error{% endif %}"><label for="{{ f.id_for_label }}">Destination *
+      <select name="{{ f.html_name }}" id="{{ f.id_for_label }}" required>
+        {% for opt in f.field.queryset %}{% if forloop.first %}<option value="">Choose a destination</option>{% endif %}
+        <option value="{{ opt.pk }}" data-price="{{ opt.price_from }}" data-currency="{{ opt.currency }}" data-days="{{ opt.duration_days }}" {% if f.value|stringformat:"s" == opt.pk|stringformat:"s" %}selected{% endif %}>{{ opt.name }}, {{ opt.country }} · from {{ opt.currency }} {{ opt.price_from|floatformat:"0g" }}</option>{% endfor %}
+      </select></label>{{ f.errors }}</div>{% endwith %}
+    {% with f=form.travel_date %}<div class="{% if f.errors %}field-error{% endif %}"><label for="{{ f.id_for_label }}">Travel date *{{ f }}</label>{{ f.errors }}</div>{% endwith %}
+    {% with f=form.travellers %}<div class="{% if f.errors %}field-error{% endif %}"><label for="{{ f.id_for_label }}">{{ f.label }}{{ f }}</label>{{ f.errors }}</div>{% endwith %}
+    {% with f=form.special_requests %}<div class="full"><label for="{{ f.id_for_label }}">{{ f.label }}{{ f }}</label>{{ f.errors }}</div>{% endwith %}
+  </div>
+  <div class="estimate" aria-live="polite"><span>Estimated package price<br><span class="small muted" data-est-note>Choose a destination to see the estimate</span></span><b data-est>—</b></div>
+  {{ form.website }}
+  <label class="consent {% if form.consent.errors %}field-error{% endif %}">{{ form.consent }} <span>{{ form.consent.label }}</span></label>{{ form.consent.errors }}
+  <button type="submit" style="width:100%;margin-top:8px" data-submit>Confirm booking request</button>
+  <p class="small muted" style="margin:10px 0 0">No payment now. A specialist confirms availability and the final price within 24 hours.</p>
+</form>

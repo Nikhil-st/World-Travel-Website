@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ b.reference }} · Manage booking{% endblock %}
+{% block content %}
+<section class="band" style="padding-top:12px">
+  <div class="wrap">
+    <div class="sec-head" style="margin-bottom:14px">
+      <div>
+        <h1 style="margin:0">{{ b.reference }} <span class="badge {{ b.status }}" style="font-size:16px;vertical-align:middle">{{ b.get_status_display }}</span></h1>
+        <p class="muted">{{ b.full_name }} · {{ b.destination_name }} · booked {{ b.created_at|date:"j M Y, H:i" }}</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn ghost" href="{% url 'booking-confirmation' b.reference %}">Customer view</a><a class="btn ghost" href="/admin/tours/travelbooking/{{ b.pk }}/change/">Edit in admin</a></div>
+    </div>
+    {% if b.status == "cancel_requested" %}<p class="flash error" style="margin:0 0 16px">The customer has asked to cancel. Review the request in the history below, then confirm the cancellation or keep the booking.</p>{% endif %}
+
+    <div class="detail-grid">
+      <div>
+        <div class="panel">
+          <h2 style="font-size:26px">Booking details</h2>
+          <table class="summary">
+            <tr><th>Customer</th><td>{{ b.full_name }}</td></tr>
+            <tr><th>Email</th><td><a href="mailto:{{ b.email }}">{{ b.email }}</a></td></tr>
+            <tr><th>Phone</th><td>{% if b.phone %}<a href="tel:{{ b.phone }}">{{ b.phone }}</a>{% else %}<span class="muted">Not given</span>{% endif %}</td></tr>
+            <tr><th>Destination</th><td><a href="{{ b.destination.get_absolute_url }}">{{ b.destination_name }}</a></td></tr>
+            <tr><th>Travel date</th><td>{{ b.travel_date|date:"l, j F Y" }} <span class="muted small">({{ b.travel_date|timeuntil }} away)</span></td></tr>
+            <tr><th>Travellers</th><td>{{ b.travellers }}</td></tr>
+            <tr><th>Price</th><td>{{ b.currency }} {{ b.price_per_person|floatformat:"0g" }} × {{ b.travellers }} = <b>{{ b.currency }} {{ b.estimated_total|floatformat:"2g" }}</b><br><span class="small muted">Price per person is locked at booking time.</span></td></tr>
+            <tr><th>Special requests</th><td>{{ b.special_requests|default:"—"|linebreaksbr }}</td></tr>
+          </table>
+        </div>
+
+        <div class="panel" style="margin-top:16px">
+          <h2 style="font-size:26px">History</h2>
+          <ol class="timeline">
+            {% for h in history %}
+              <li><span class="badge {{ h.to_status }}">{{ h.get_to_status_display }}</span>
+                <span><b>{{ h.actor_label }}</b> · {{ h.created_at|date:"j M Y, H:i" }}{% if h.customer_notified %} · <span class="muted">customer emailed</span>{% endif %}</span>
+                {% if h.note %}<p>{{ h.note }}</p>{% endif %}</li>
+            {% empty %}<li class="muted">No changes yet.</li>{% endfor %}
+          </ol>
+        </div>
+
+        <div class="panel" style="margin-top:16px">
+          <h2 style="font-size:26px">Emails sent to the customer</h2>
+          {% if emails %}
+          <ul class="email-list">{% for e in emails %}
+            <li><div><b>{{ e.subject }}</b><br><span class="small muted">to {{ e.to }} · {{ e.created_at|date:"j M Y, H:i" }}{% if not e.sent %} · <span style="color:var(--fin-d)">failed: {{ e.error }}</span>{% endif %}</span></div>
+              <button type="button" class="btn ghost" data-preview="{% url 'email-preview' e.pk %}" aria-controls="email-frame">Preview</button></li>
+          {% endfor %}</ul>
+          <iframe id="email-frame" title="Email preview" sandbox hidden></iframe>
+          {% else %}<p class="muted">No emails yet.</p>{% endif %}
+        </div>
+      </div>
+
+      <aside>
+        <div class="panel">
+          <h2 style="font-size:26px">Update status</h2>
+          {% if status_form.fields.status.choices %}
+          <form method="post" action="{% url 'booking-status' b.reference %}" class="stack-form">{% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <label for="{{ status_form.status.id_for_label }}">New status{{ status_form.status }}</label>
+            <label for="{{ status_form.note.id_for_label }}">{{ status_form.note.label }}{{ status_form.note }}</label>
+            <label class="consent">{{ status_form.notify }} <span>{{ status_form.notify.label }} <span class="small muted">(sent for Confirmed and Cancelled)</span></span></label>
+            <button type="submit">Save status</button>
+          </form>
+          {% else %}<p class="muted">No further status changes are available.</p>{% endif %}
+        </div>
+        <div class="panel" style="margin-top:16px">
+          <h2 style="font-size:26px">Internal notes</h2>
+          <form method="post" action="{% url 'booking-note' b.reference %}" class="stack-form">{% csrf_token %}
+            <label for="{{ note_form.text.id_for_label }}">{{ note_form.text.label }}{{ note_form.text }}</label>
+            <button type="submit" class="btn ghost">Add note</button>
+          </form>
+          <ul class="notes">{% for n in notes %}<li><p>{{ n.text|linebreaksbr }}</p><span class="small muted">{{ n.author.get_username|default:"Deleted user" }} · {{ n.created_at|date:"j M, H:i" }}</span></li>{% empty %}<li class="muted small">No notes yet.</li>{% endfor %}</ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+{
+  const frame = document.getElementById("email-frame");
+  document.querySelectorAll("[data-preview]").forEach((btn) => btn.addEventListener("click", () => {
+    frame.hidden = false;
+    frame.src = btn.dataset.preview;
+    frame.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }));
+}
+</script>
+{% endblock %}

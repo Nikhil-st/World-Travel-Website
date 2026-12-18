@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<section class="wrap narrow">
+  <p class="alert">DEV MODE — stands in for Stripe/Razorpay hosted checkout.</p>
+  <h1>Pay {{ p.currency }} {{ p.amount }}</h1>
+  <p>Session <code>{{ p.gateway_session_id }}</code> for booking {{ p.booking.reference }}</p>
+  <form method="post">{% csrf_token %}<button type="submit">Simulate successful payment</button></form>
+</section>
+{% endblock %}

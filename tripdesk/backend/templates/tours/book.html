@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load static %}
+{% block content %}
+<section class="band" style="padding-top:16px">
+  <div class="wrap narrow">
+    <h1>Book your trip</h1>
+    <p class="muted">Fill in a few details and we'll reserve your place. You won't be charged now.</p>
+    <div class="panel">{% include "tours/_booking_form.html" %}</div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'booking-form.js' %}" defer></script>{% endblock %}

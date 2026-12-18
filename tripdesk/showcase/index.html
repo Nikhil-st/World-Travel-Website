@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TripDesk for World Travel</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/fonts/fonts.css">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#d4e9f7,#0b1a26);--paper:light-dark(#ffffff,#12263a);--ink:light-dark(#0e1c2b,#eaf3fa);--mut:light-dark(#4d6275,#9db4c7);--line:light-dark(#b9d3e6,#24405a);--fin:light-dark(#e2412f,#ff6a55);--ok:light-dark(#127a4a,#4cd39a);--deep:#0e1c2b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0 0 .4em;font-weight:700}
+h2{font-size:clamp(30px,4vw,44px)}h3{font-size:22px;font-weight:600}
+p{max-width:68ch}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:auto}
+.mut{color:var(--mut)}.small{font-size:14px}
+button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.go{background:var(--fin);border-color:var(--fin);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--fin);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(36px,5.2vw,52px);margin:0}
+.top p{margin:.3em 0 0}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tags span{background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:14px;font-weight:500}
+</style>
+<header class="band" style="padding-bottom:16px">
+  <div class="wrap top">
+    <div>
+      <h1>TripDesk for World Travel</h1>
+      <p>The full path from SEO lead to issued ticket, built for a phone-first US flight agency. Try it below.</p>
+    </div>
+    <div class="tags"><span>Python · Django · DRF</span><span>React</span><span>PostgreSQL · Redis</span><span>Docker · Nginx · CI</span></div>
+  </div>
+</header>
+
+<style>
+.steps{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.steps button{flex:1 0 auto;border:0;border-radius:8px;background:var(--paper);color:var(--mut);font-family:"Barlow Condensed";font-size:18px;text-align:left;padding:8px 14px;min-height:52px}
+.steps button.on{background:var(--deep);color:#fff}
+.steps button.done{color:var(--ok)}
+.steps b{display:block;font-size:13px;font-family:Barlow;font-weight:500;opacity:.8}
+.sim{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;margin-top:14px}
+@media(max-width:900px){.sim{grid-template-columns:minmax(0,1fr)}}
+.screen{background:var(--paper);border-radius:16px;border:1px solid var(--line);overflow:hidden;box-shadow:0 18px 40px -24px #0e1c2b66;display:flex;flex-direction:column;min-height:520px}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:light-dark(#eef5fb,#0f2233);border-bottom:1px solid var(--line);font-size:14px;color:var(--mut)}
+.bar i{width:10px;height:10px;border-radius:50%;background:var(--line);display:inline-block}
+.bar .url{flex:1;background:var(--paper);border-radius:6px;padding:3px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage{padding:clamp(14px,2.5vw,26px);flex:1}
+.log{background:var(--deep);color:#d6e6f3;border-radius:16px;padding:16px;display:flex;flex-direction:column;min-height:520px;max-height:640px}
+.log h3{color:#fff;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.log ol{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1;font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+.log li{padding:7px 0;border-bottom:1px solid #23394d}
+.log .m{color:#7fc4ff;font-weight:600}.log .s2{color:#4cd39a}.log .s4{color:#ff8a7a}.log .st{color:#ffd27a}.log .c{color:#8aa4ba}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.sample{font-size:13px;color:var(--mut);margin-top:10px}
+</style>
+<section class="band" style="padding-top:8px" aria-label="Interactive demo">
+  <div class="wrap">
+    <nav class="steps" id="steps" aria-label="Flow steps"></nav>
+    <div class="sim">
+      <div class="screen">
+        <div class="bar"><i></i><i></i><i></i><span class="url" id="url"></span><span id="who"></span></div>
+        <div class="stage" id="stage"></div>
+      </div>
+      <aside class="log" aria-live="polite">
+        <h3>What the backend did <button id="clear" style="border-color:#3b5a75;color:#d6e6f3;min-height:36px;font-size:14px">Clear</button></h3>
+        <ol id="log"></ol>
+      </aside>
+    </div>
+    <div class="ctl"><button id="back">Back</button><button id="auto">Play whole flow</button><button id="reset">Start over</button></div>
+    <p class="sample">Sample customer, agents and fares, generated by the project's deterministic mock supplier. Every log line mirrors a real endpoint or state change in the Django code.</p>
+  </div>
+</section>
+
+<style>
+.st label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:500}
+.st input,.st select{font:16px Barlow,sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);min-height:44px}
+.st .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.st .cons{flex-direction:row;align-items:flex-start;gap:8px;margin:12px 0;font-weight:400}
+.st .cons input{min-height:0;width:20px;height:20px;margin-top:2px}
+.st h3{margin-bottom:4px}
+.st .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.disc{background:light-dark(#fff4d6,#3a2f12);font-size:13px;padding:6px 10px;border-radius:6px;margin-bottom:12px}
+.lead{border:2px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.badge{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:light-dark(#e3effa,#1b3550)}
+.badge.hot{background:light-dark(#ffe3df,#4a1f1a);color:var(--fin)}.badge.ok{background:light-dark(#dcf5e8,#123a28);color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mut);font-weight:600}
+tr.pick{background:light-dark(#fff1ee,#3a1c18)}
+.m{color:var(--ok);font-weight:600}
+.price td:last-child{text-align:right}.price tr:last-child td{font-weight:700;font-size:18px;border:0}
+.pass{display:grid;grid-template-columns:minmax(0,1fr) 150px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
+.pass .l{padding:18px}.pass .r{background:var(--fin);color:#fff;padding:18px;border-left:2px dashed #ffffffaa;display:flex;flex-direction:column;justify-content:space-between}
+.pass .big{font:700 46px/1 "Barlow Condensed";display:flex;gap:14px;align-items:center;margin:6px 0}
+.pass .big span{font-size:22px;color:var(--mut)}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;font-size:14px}.kv b{display:block;font-size:17px}
+@media(max-width:560px){.pass{grid-template-columns:minmax(0,1fr)}.pass .r{border-left:0;border-top:2px dashed #ffffffaa}.st .g{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<style>
+.needs{display:grid;gap:10px}
+.need{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;background:var(--paper);border-radius:12px;padding:16px 18px}
+.need h3{font-size:20px;margin:0}.need p{margin:0}
+@media(max-width:700px){.need{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="background:var(--paper)">
+  <div class="wrap">
+    <h2>What World Travel needs, and what I built for it</h2>
+    <p class="mut">Based on the job description and on how accredited US flight agencies with India-based agent teams work: SEO brings visitors, agents close by phone, and customers pay by link.</p>
+    <div class="needs" id="needs" style="margin-top:18px"></div>
+  </div>
+</section>
+
+<style>
+.fsm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
+.fsm span{background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:8px 14px;font:600 18px "Barlow Condensed"}
+.fsm span.end{background:var(--ok);border-color:var(--ok);color:#fff}
+.fsm em{font-style:normal;color:var(--mut)}
+.side{display:flex;flex-wrap:wrap;gap:8px}.side span{border:1px dashed var(--mut);border-radius:8px;padding:4px 10px;font-size:14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--paper);border-radius:14px;padding:18px}
+.br{display:grid;grid-template-columns:90px minmax(0,1fr) 92px;gap:10px;align-items:center;margin:9px 0;font-size:15px}
+.br div{height:14px;border-radius:7px;background:light-dark(#e3effa,#1b3550);overflow:hidden}.br i{display:block;height:100%;background:var(--deep)}
+:root[data-theme=dark] .br i{background:#7fc4ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .br i{background:#7fc4ff}}
+.br .hl{background:var(--fin)}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2>A booking can never reach an impossible state</h2>
+    <p>Every status change goes through one method that locks the row, checks the move against this state machine and writes an audit record. A webhook and an agent acting at the same moment cannot both win.</p>
+    <div class="fsm"><span>Draft</span><em>→</em><span>Payment pending</span><em>→</em><span>Paid</span><em>→</em><span class="end">Ticketed</span></div>
+    <div class="side"><span>Draft or pending → Cancelled</span><span>Pending → Expired (hold timer)</span><span>Paid → Ticketing failed → retry or Refund</span><span>Ticketed → Refunded</span></div>
+
+    <div class="two">
+      <div class="card">
+        <h3>Organic search brings the most bookings</h3>
+        <p class="mut small">Lead → booking by channel, last 30 days, from the seeded demo data.</p>
+        <div id="chan"></div>
+      </div>
+      <div class="card">
+        <h3>The funnel the sales floor is measured on</h3>
+        <p class="mut small">Seeded demo data. The real endpoint is <code>/api/v1/analytics/summary/</code>.</p>
+        <div id="fun"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.arch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.arch div{background:var(--paper);border-radius:12px;padding:14px;border-top:6px solid var(--deep)}
+.arch div.hot{border-top-color:var(--fin)}
+.arch b{font:700 20px "Barlow Condensed";display:block}
+.arch p{margin:.3em 0 0;font-size:15px}
+@media(max-width:900px){.arch{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.arch{grid-template-columns:minmax(0,1fr)}}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0}
+.figs div{background:var(--deep);color:#fff;border-radius:12px;padding:16px}
+.figs b{font:700 44px/1 "Barlow Condensed";display:block;color:#ff8a7a}
+@media(max-width:700px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.code{background:var(--deep);color:#d6e6f3;border-radius:12px;overflow:hidden}
+.code header{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#16293b;font-size:14px}
+.code header button{min-height:34px;border-color:#3b5a75;color:#d6e6f3;font-size:14px}
+.code pre{margin:0;padding:14px;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}
+</style>
+<section class="band" style="background:var(--paper)">
+  <div class="wrap">
+    <h2>Architecture</h2>
+    <p>Six Django apps split by business domain. Public pages are server-rendered for SEO, the agent console is a React app, and suppliers and payment gateways sit behind adapters.</p>
+    <div class="arch" id="arch"></div>
+    <div class="figs" id="figs"></div>
+    <div class="two">
+      <div class="code"><header><span>bookings/payments.py: webhook verification</span><button data-copy="c1">Copy</button></header><pre id="c1">def verify_signature(payload, header, secret=None, tolerance=None):
+    """Constant-time HMAC check + timestamp window
+    (blocks forged and replayed webhooks)."""
+    parts = dict(p.split("=", 1) for p in header.split(","))
+    ts, received = int(parts["t"]), parts["v1"]
+    if abs(time.time() - ts) &gt; tolerance:
+        raise SignatureError("Timestamp outside tolerance")
+    expected = hmac.new(secret.encode(),
+                        f"{ts}.".encode() + payload,
+                        hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(expected, received):
+        raise SignatureError("Signature mismatch")
+    return json.loads(payload)</pre></div>
+      <div class="code"><header><span>bookings/models.py: atomic transition</span><button data-copy="c2">Copy</button></header><pre id="c2">def transition(self, to, actor=None, **meta):
+    with transaction.atomic():
+        locked = (Booking.objects
+                  .select_for_update().get(pk=self.pk))
+        if not state.can_transition(locked.status, to):
+            raise InvalidTransition(
+                f"{locked.status} -&gt; {to} is not allowed")
+        old, locked.status = locked.status, to
+        locked.save(update_fields=["status", "updated_at"])
+        BookingEvent.objects.create(
+            booking=locked, from_status=old,
+            to_status=to, actor=actor, meta=meta)
+    self.status = to
+    return self</pre></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.foot{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px}
+@media(max-width:800px){.foot{grid-template-columns:minmax(0,1fr)}}
+.foot ol{padding-left:20px;margin:0}.foot li{margin:6px 0}
+</style>
+<footer class="band">
+  <div class="wrap foot">
+    <div>
+      <h2>Run it yourself</h2>
+      <div class="code"><header><span>Terminal</span><button data-copy="c3">Copy</button></header><pre id="c3">cd backend &amp;&amp; pip install -r requirements.txt
+python manage.py migrate &amp;&amp; python manage.py seed_demo
+python manage.py runserver           # site + API docs
+cd ../frontend &amp;&amp; npm install &amp;&amp; npm run dev   # /console/
+pytest                               # 134 tests
+docker compose up --build            # full stack</pre></div>
+    </div>
+    <div>
+      <h2>What's next</h2>
+      <ol>
+        <li>Celery workers for SMS, email and ticketing, with retries</li>
+        <li>WebSocket lead push to agents (Django Channels)</li>
+        <li>Duffel NDC and hotel suppliers through the same adapter</li>
+        <li>Customer self-service portal for changes and refunds</li>
+        <li>Sentry, structured logs, per-supplier latency metrics</li>
+      </ol>
+      <p class="mut small" style="margin-top:14px">A portfolio project built from the public job description. It is not World Travel's production system.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const usd = (c) => "$" + (c / 100).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const pad = (n) => String(n).padStart(2, "0");
+const depart = (() => { const d = new Date(); d.setDate(d.getDate() + 30); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; })();
+const PAX = 2, FEE_PER_PAX = 1500, MARKUP_PCT = 4;
+
+// Net fares for 2 passengers in cents (base, taxes); pricing engine applied below, like apps/travel/pricing.py
+const RAW = [
+  ["British Airways", "BA178", "19:05", 435, 0, 142410, 28340, 3],
+  ["JetBlue", "B6 7", "21:40", 425, 0, 138870, 26995, 7],
+  ["Delta Air Lines", "DL1", "18:15", 440, 0, 151220, 29870, 5],
+  ["United Airlines", "UA16 · UA918", "07:30", 585, 1, 118560, 24410, 2],
+  ["American Airlines", "AA100", "18:30", 430, 0, 147990, 29012, 9],
+];
+const OFFERS = RAW.map(([air, fn, dep, mins, stops, base, tax, seats]) => {
+  const markup = Math.round(base * MARKUP_PCT / 100), fee = FEE_PER_PAX * PAX;
+  return {air, fn, dep, mins, stops, base, tax, seats, markup, fee, total: base + tax + markup + fee};
+}).sort((a, b) => a.total - b.total);
+
+const STEPS = [
+  ["Customer", "SEO page lead"], ["Agent", "Lead routed"], ["Agent", "Quote & link"], ["Customer", "Secure payment"], ["Ticket", "Issued"],
+];
+const fresh = () => ({step: 0, done: 0, pick: 0, ref: "", pnr: "", tick: 0, replayed: false, log: []});
+let S = fresh(), timer = null, autoRun = null;
+
+function log(line) { S.log.push(line); drawLog(); }
+function drawLog() {
+  $("log").innerHTML = S.log.length ? S.log.map((l) => `<li>${l}</li>`).join("") : `<li class="c">Submit the customer's form to see every API call, background job and state change as it happens.</li>`;
+  $("log").scrollTop = $("log").scrollHeight;
+}
+const api = (m, path, code, note) => `<span class="m">${m}</span> ${esc(path)} <span class="${code < 300 ? "s2" : "s4"}">${code}</span>${note ? `<br><span class="c">${note}</span>` : ""}`;
+const st = (a, b) => `<span class="st">${a} → ${b}</span>`;
+
+function drawSteps() {
+  $("steps").innerHTML = STEPS.map(([who, what], i) =>
+    `<button data-step="${i}" class="${i === S.step ? "on" : i < S.done ? "done" : ""}" ${i > S.done ? "disabled" : ""}><b>${i + 1}. ${who}</b>${what}</button>`).join("");
+}
+
+const URLS = ["worldtravel.example/flights/new-york-to-london/?utm_source=google", "worldtravel.example/console/leads", "worldtravel.example/console/leads/61/quote", "worldtravel.example/pay/V1RfSDZW…:1tQk3x:9c1…", "worldtravel.example/pay/done/"];
+const WHO = ["Customer: Maria", "Agent: Priya", "Agent: Priya", "Customer: Maria", "Customer: Maria"];
+
+function view() {
+  const o = OFFERS[S.pick];
+  if (S.step === 0) return `<div class="st">
+    <div class="disc">World Travel is an independent travel agency, not an airline. Fees are shown before you pay.</div>
+    <h3>Cheap flights from New York to London</h3>
+    <p class="mut small" style="margin-top:0">Fares from ${usd(OFFERS[0].total / PAX)} per person · call a specialist 24/7</p>
+    <form id="leadf"><div class="g">
+      <label>Full name<input id="f_name" value="Maria Lopez" autocomplete="off"></label>
+      <label>Phone<input id="f_phone" value="(555) 014-2290" autocomplete="off"></label>
+      <label>Flying from<input id="f_from" value="New York" maxlength="100" placeholder="City or airport"></label>
+      <label>Flying to<input id="f_to" value="London" maxlength="100" placeholder="City or airport"></label>
+      <label>Depart<input id="f_date" type="date" value="${depart}"></label>
+      <label>Passengers<select id="f_pax"><option>1</option><option selected>2</option><option>3</option></select></label>
+    </div>
+    <label class="cons"><input type="checkbox" id="f_ok" checked> I agree to be contacted by phone, SMS or email about this enquiry.</label>
+    <button class="go" type="submit">Request a callback</button></form></div>`;
+
+  if (S.step === 1) {
+    const left = Math.max(0, 15 * 60 - S.tick);
+    return `<div class="st"><div class="row"><h3>Lead queue</h3><span class="badge ok">● Taking leads</span></div>
+      <div class="lead"><div class="row"><b style="font-size:18px">Maria Lopez</b><span class="badge hot">New · ${pad(Math.floor(left / 60))}:${pad(left % 60)} to SLA</span></div>
+      <div class="mut">JFK → LHR · ${depart} · 2 passengers · Economy</div>
+      <div class="mut small">+15550142290 · Source: organic (google) · Landing: /flights/new-york-to-london/</div></div>
+      <div class="lead" style="opacity:.55"><div class="row"><b>James Carter</b><span class="badge">Quoted</span></div><div class="mut small">ORD → CUN · 3 passengers</div></div>
+      <div class="lead" style="opacity:.55"><div class="row"><b>Anita Persaud</b><span class="badge">Contacted</span></div><div class="mut small">JFK → GEO · 1 passenger</div></div>
+      <button class="go" id="call">Call Maria &amp; mark contacted</button></div>`;
+  }
+
+  if (S.step === 2) return `<div class="st"><div class="row"><h3>Build a quote: JFK → LHR, 2 adults</h3><span class="mut small">5 fares · live from suppliers</span></div>
+    <div class="scroll"><table><thead><tr><th>Airline</th><th>Departs</th><th>Time</th><th>Net</th><th>Margin</th><th>Customer pays</th></tr></thead><tbody>
+    ${OFFERS.map((f, i) => `<tr class="${i === S.pick ? "pick" : ""}" data-pick="${i}" style="cursor:pointer">
+      <td><b>${f.air}</b><br><span class="mut small">${f.fn}${f.stops ? " · 1 stop" : ""}</span></td><td>${f.dep}</td><td>${Math.floor(f.mins / 60)}h ${pad(f.mins % 60)}m</td>
+      <td>${usd(f.base + f.tax)}</td><td class="m">${usd(f.markup + f.fee)}</td><td><b>${usd(f.total)}</b>${f.seats < 4 ? `<br><span class="small" style="color:var(--fin)">${f.seats} seats left</span>` : ""}</td></tr>`).join("")}
+    </tbody></table></div>
+    <p class="mut small">Pricing rule "Default": 4% markup + $15 service fee per passenger, editable in Django admin. Click a row to choose.</p>
+    <div class="g" style="margin-bottom:12px"><label>Passenger 1<input id="p1" value="MARIA LOPEZ"></label><label>Passenger 2<input id="p2" value="DIEGO LOPEZ"></label></div>
+    <button class="go" id="hold">Hold fare &amp; send payment link · ${usd(o.total)}</button></div>`;
+
+  if (S.step === 3) return `<div class="st"><h3>Review &amp; pay · ${S.ref}</h3>
+    <div class="lead"><b>${o.fn}</b> JFK → LHR · departs ${depart} at ${o.dep}<div class="mut small">${o.air} · Economy · 1 checked bag · non-refundable</div>
+    <div class="small" style="margin-top:6px">MARIA LOPEZ · DIEGO LOPEZ (adults)</div></div>
+    <table class="price"><tbody>
+      <tr><td>Airfare</td><td>${usd(o.base + o.markup)}</td></tr><tr><td>Taxes &amp; airline fees</td><td>${usd(o.tax)}</td></tr>
+      <tr><td>Agency service fee</td><td>${usd(o.fee)}</td></tr><tr><td>Total charged</td><td>${usd(o.total)}</td></tr></tbody></table>
+    <p class="mut small">Fare held for 60 minutes. Card details go to the payment provider's page, so we never see or store them.</p>
+    <button class="go" id="pay">Pay ${usd(o.total)} securely</button></div>`;
+
+  return `<div class="st"><div class="pass"><div class="l">
+      <div class="mut small">World Travel e-ticket · booking ${S.ref}</div>
+      <div class="big">JFK <span>✈</span> LHR</div>
+      <div class="kv"><div>Flight<b>${o.fn}</b></div><div>Date<b>${depart}</b></div><div>Departs<b>${o.dep}</b></div>
+      <div>Passengers<b>2 adults</b></div><div>Cabin<b>Economy</b></div><div>Paid<b>${usd(o.total)}</b></div></div></div>
+      <div class="r"><div class="small">Airline confirmation</div><div style="font:700 30px 'Barlow Condensed';overflow-wrap:anywhere">${S.pnr}</div><div class="small">Confirmation sent by email and SMS</div></div></div>
+    <h3 style="margin-top:18px">Try to break it</h3>
+    <p class="mut small" style="margin-top:0">Gateways retry webhooks, and attackers forge them. Both are handled.</p>
+    <div class="row" style="justify-content:flex-start"><button id="replay">Re-send the same webhook</button><button id="forge">Send a forged webhook</button><button id="late">Cancel after ticketing</button></div></div>`;
+}
+
+function draw() {
+  drawSteps();
+  $("url").textContent = URLS[S.step];
+  $("who").textContent = WHO[S.step];
+  $("stage").innerHTML = view();
+  $("back").disabled = S.step === 0;
+  clearInterval(timer);
+  if (S.step === 1) timer = setInterval(() => { S.tick += 1; const b = $("stage").querySelector(".badge.hot"); if (b) { const left = Math.max(0, 900 - S.tick); b.textContent = `New · ${pad(Math.floor(left / 60))}:${pad(left % 60)} to SLA`; } }, 1000);
+}
+
+function go(n) { S.step = n; S.done = Math.max(S.done, n); draw(); }
+const rid = (n, abc) => Array.from({length: n}, (_, i) => abc[(i * 7 + S.log.length * 3 + 5) % abc.length]).join("");
+
+const actions = {
+  lead() {
+    const name = ($("f_name")?.value || "").trim();
+    if (!name || !$("f_ok")?.checked) { log(api("POST", "/api/v1/public/leads/", 400, "contact_consent: consent is required so an agent can call you")); return; }
+    const from = esc(($("f_from")?.value || "New York").trim()), to = esc(($("f_to")?.value || "London").trim());
+    log(api("POST", "/api/v1/public/leads/", 201, `reference L000061 · "${from}" → "${to}" stored as typed · phone normalised to +15550142290 · rate limit 1 of 5 per hour`));
+    log(`<span class="c">attribution: utm_source=google → source <b>organic</b>, landing /flights/new-york-to-london/</span>`);
+    log(`<span class="c">assignment: least-loaded agent → <b>priya</b> (3 open leads, vs rahul 5 and sarah 6) · SLA due in 15:00</span>`);
+    log(`<span class="c">SMS → customer "a specialist will call you shortly" · SMS → priya "New lead #61"</span>`);
+    go(1);
+  },
+  call() {
+    log(api("POST", "/api/v1/leads/61/transition/", 200, `first response in ${Math.floor(Math.max(S.tick, 132) / 60)}m ${pad(Math.max(S.tick, 132) % 60)}s, within the 15-minute SLA`));
+    log(st("lead new", "contacted"));
+    go(2);
+  },
+  hold() {
+    const o = OFFERS[S.pick];
+    S.ref = "WT-" + rid(7, "ABCDEFGHJKLMNPQRSTUVWXYZ23456789");
+    log(api("GET", "/api/v1/flights/search/?origin=JFK&destination=LHR&adults=2", 200, "2 suppliers queried in parallel (timeout 8s) · 5 offers · de-duplicated · cached for 5 min"));
+    log(api("POST", "/api/v1/bookings/", 201, `${S.ref} · offer repriced with supplier ✓ · price snapshot stored · names in passport format`));
+    log(st("lead contacted", "quoted"));
+    log(api("POST", `/api/v1/bookings/${S.ref}/payment-link/`, 200, "signed link (TimestampSigner) valid 24h · fare hold 60 min · sent by email + SMS"));
+    log(st("booking draft", "payment_pending"));
+    go(3);
+  },
+  pay() {
+    const o = OFFERS[S.pick];
+    const sid = "cs_test_" + rid(12, "0123456789abcdef");
+    S.pnr = rid(6, "ABCDEFGHJKLMNPQRSTUVWXYZ23456789");
+    log(api("POST", `/pay/…/`, 302, `checkout session ${sid} created · redirect to the hosted gateway page`));
+    log(api("POST", "/api/v1/payments/webhook/", 200, `X-Signature t=${Math.floor(Date.now() / 1000)},v1=9f2c… · HMAC-SHA256 ✓ · timestamp within 300s ✓`));
+    log(`<span class="c">event evt_${sid.slice(8)} recorded (exactly-once ledger) · amount ${o.total} cents = quoted ${o.total} ✓</span>`);
+    log(st("booking payment_pending", "paid"));
+    log(`<span class="c">ticketing via supplier → PNR <b>${S.pnr}</b>, 2 e-ticket numbers</span>`);
+    log(st("booking paid", "ticketed") + " · " + st("lead quoted", "won"));
+    go(4);
+  },
+  replay() { log(api("POST", "/api/v1/payments/webhook/", 200, `{"result": "duplicate"}: event already processed, nothing charged or ticketed twice`)); },
+  forge() { log(api("POST", "/api/v1/payments/webhook/", 400, `{"error": {"code": "bad_signature", "message": "Signature mismatch"}}`)); },
+  late() { log(api("POST", `/api/v1/bookings/${S.ref}/cancel/`, 409, `invalid_transition: ticketed → cancelled is not allowed (use the refund flow)`)); },
+};
+
+$("stage").addEventListener("submit", (e) => { e.preventDefault(); actions.lead(); });
+$("stage").addEventListener("click", (e) => {
+  const row = e.target.closest("[data-pick]");
+  if (row) { S.pick = Number(row.dataset.pick); draw(); return; }
+  const b = e.target.closest("button[id]");
+  if (b && actions[b.id]) actions[b.id]();
+});
+$("steps").addEventListener("click", (e) => { const b = e.target.closest("[data-step]"); if (b && !b.disabled) go(Number(b.dataset.step)); });
+$("back").addEventListener("click", () => S.step > 0 && go(S.step - 1));
+$("reset").addEventListener("click", () => { clearInterval(autoRun); S = fresh(); draw(); drawLog(); });
+$("clear").addEventListener("click", () => { S.log = []; drawLog(); });
+$("auto").addEventListener("click", () => {
+  clearInterval(autoRun); S = fresh(); draw(); drawLog();
+  const seq = ["lead", "call", "hold", "pay", "replay", "forge"]; let i = 0;
+  autoRun = setInterval(() => { if (i >= seq.length) return clearInterval(autoRun); if (seq[i] === "call") S.tick = 132; actions[seq[i++]](); }, 1600);
+});
+
+// Static sections
+$("needs").innerHTML = [
+  ["SEO traffic must turn into leads, and the SEO team must see which pages earn money", "Server-rendered route pages with JSON-LD, canonical tags, sitemap and robots.txt. UTM and landing-page attribution carries through to revenue analytics."],
+  ["Leads go cold if no one calls within minutes", "Least-loaded agent assignment, a 15-minute SLA timer, duplicate merging, and SMS alerts to the customer and the agent."],
+  ["Agents need one screen, not five supplier tabs", "React console: lead queue → parallel fare search → quote with margin visible → passengers → payment link in one click."],
+  ["Payment gateway, flight API, CRM, SMS and email integrations", "Adapters for the mock GDS and Amadeus (OAuth2, timeouts), Stripe-style checkout, signed webhooks, and swappable SMS and email backends."],
+  ["Protect user data and payments", "Hosted checkout so card data never reaches the server (PCI SAQ-A), HMAC webhooks with replay protection, idempotency, JWT with role-based access, throttling and security headers."],
+  ["Deploy, version and maintain it", "Multi-stage Docker as a non-root user, docker-compose with Postgres, Redis, Gunicorn and Nginx, and GitHub Actions running lint, migration check, check --deploy, tests and the frontend build."],
+].map(([n, b]) => `<div class="need"><h3>${n}</h3><p>${b}</p></div>`).join("");
+
+const CH = [["Organic", 24, 7, 29.2], ["Paid", 16, 5, 31.2], ["Direct", 11, 2, 18.2], ["Referral", 5, 1, 20], ["Social", 4, 0, 0]];
+$("chan").innerHTML = CH.map(([n, l, w, c], i) => `<div class="br"><span>${n}</span><div><i class="${i === 0 ? "hl" : ""}" style="width:${(100 * w) / 7}%"></i></div><span><b>${w}</b> of ${l} · ${c}%</span></div>`).join("");
+const FU = [["Leads", 60], ["Contacted", 44], ["Quoted", 27], ["Booked", 15]];
+$("fun").innerHTML = FU.map(([n, v], i) => `<div class="br"><span>${n}</span><div><i class="${i === 3 ? "hl" : ""}" style="width:${(100 * v) / 60}%"></i></div><span><b>${v}</b>${i ? ` · ${Math.round((100 * v) / 60)}%` : ""}</span></div>`).join("");
+
+$("arch").innerHTML = [
+  ["catalog", "SEO route and destination pages, JSON-LD, sitemap, cached rendering", 1],
+  ["travel", "Supplier adapters, parallel search, pricing rules, Redis cache", 0],
+  ["crm", "Leads, attribution, assignment, SLA, notifications, analytics", 1],
+  ["bookings", "State machine, payment links, signed webhooks, ticketing", 1],
+  ["accounts", "Custom user with admin, agent and customer roles, JWT", 0],
+  ["React console", "Lead queue, quote builder, bookings, performance", 0],
+  ["Nginx", "TLS, gzip, static console, rate limit on public forms", 0],
+  ["PostgreSQL · Redis", "Indexed models, row locks, cache, throttling", 0],
+].map(([t, d, h]) => `<div class="${h ? "hot" : ""}"><b>${t}</b><p>${d}</p></div>`).join("");
+
+$("figs").innerHTML = [["134", "automated tests, all passing"], ["0", "Django security warnings in check --deploy"], ["6", "domain apps with a service layer"], ["51 KB", "gzipped agent console bundle"]]
+  .map(([n, t]) => `<div><b>${n}</b>${t}</div>`).join("");
+
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-copy]"); if (!b) return;
+  try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); b.textContent = "Copied"; } catch (err) { b.textContent = "Select & copy"; }
+  setTimeout(() => (b.textContent = "Copy"), 1600);
+});
+
+draw(); drawLog();
+}
+</script>
+</body>
+</html>

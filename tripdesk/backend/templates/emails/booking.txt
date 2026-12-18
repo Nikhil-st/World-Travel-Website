@@ -1,0 +1,20 @@
+{% autoescape off %}{{ headline }}
+
+Hi {{ b.full_name.split.0 }},
+
+{% if kind == "received" %}Thank you for booking with {{ site_name }}. A travel specialist will contact you within 24 hours to confirm availability and the final price.{% elif kind == "confirmed" %}Good news: your trip is confirmed. Your specialist will send your detailed itinerary and a secure payment link.{% elif kind == "cancelled" %}Your booking has been cancelled. If this is unexpected, please call us and quote your reference.{% else %}We've received your request to cancel. A specialist will review it and confirm any refund under the fare rules within 24 hours.{% endif %}
+{% if note and kind != "received" %}
+Note from our team: {{ note }}
+{% endif %}
+Booking reference: {{ b.reference }}
+Destination: {{ b.destination_name }}
+Travel date: {{ b.travel_date|date:"l, j F Y" }}
+Travellers: {{ b.travellers }}
+Estimated package price: {{ b.currency }} {{ b.estimated_total|floatformat:"2g" }}
+Status: {{ b.get_status_display }}
+
+View or manage your booking: {{ site_url }}/my-booking/
+Questions? Call us any time on {{ support_phone }}.
+
+{{ site_name }}
+{% endautoescape %}

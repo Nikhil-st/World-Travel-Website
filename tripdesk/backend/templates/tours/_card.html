@@ -1,0 +1,12 @@
+<a class="dcard" href="{{ d.get_absolute_url }}">
+  <div class="art">{% include "tours/_art.html" %}<span class="tag">{{ d.get_category_display }}</span></div>
+  <div class="body">
+    <h3>{{ d.name }}</h3>
+    <span class="where">{{ d.country }} · {{ d.region }}</span>
+    <p class="tagline">{{ d.tagline }}</p>
+    <div class="foot">
+      <span class="price"><small>From, per person</small>{{ d.currency }} {{ d.price_from|floatformat:"0g" }}</span>
+      <span class="dur">{{ d.duration_days }} days</span>
+    </div>
+  </div>
+</a>

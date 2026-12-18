@@ -1,0 +1,19 @@
+<form class="lead-form" data-lead-form novalidate>
+  <h2>Get today's best fare by phone</h2>
+  <p class="muted">A specialist calls you back within minutes — agent-only fares are often lower than online.</p>
+  <div class="grid">
+    <label>Full name<input name="full_name" required autocomplete="name"></label>
+    <label>Phone<input name="phone" type="tel" required autocomplete="tel"></label>
+    <label>Email<input name="email" type="email" autocomplete="email"></label>
+    <label>Flying from<input name="origin" maxlength="100" list="wt-places" placeholder="City or airport, e.g. New York" value="{{ origin|default:'' }}" required autocomplete="off"></label>
+    <label>Flying to<input name="destination" maxlength="100" list="wt-places" placeholder="City or airport, e.g. London" value="{{ destination|default:'' }}" required autocomplete="off"></label>
+    <label>Depart<input name="depart_date" type="date" required></label>
+    <label>Passengers<input name="passengers" type="number" min="1" max="9" value="1"></label>
+    <label>Cabin<select name="cabin"><option>ECONOMY</option><option value="PREMIUM_ECONOMY">PREMIUM ECONOMY</option><option>BUSINESS</option><option>FIRST</option></select></label>
+  </div>
+  <datalist id="wt-places">{% for p in place_suggestions %}<option value="{{ p }}">{% endfor %}</datalist>
+  <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <label class="consent"><input type="checkbox" name="contact_consent" required> I agree to be contacted by phone, SMS or email about this enquiry. Reply STOP to opt out.</label>
+  <button type="submit">Request a callback</button>
+  <p class="form-status" role="status" aria-live="polite"></p>
+</form>

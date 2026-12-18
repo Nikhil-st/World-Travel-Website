@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero-band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Find your next trip, then book it in minutes</h1>
+      <p class="lead">Beaches, cities, mountains and heritage tours across India and the world, planned by real travel specialists.</p>
+      <form class="search-box" action="{% url 'destination-list' %}" method="get" role="search">
+        <label>Where to?<input type="search" name="q" maxlength="100" placeholder="Try Bali, Paris, beach, Kerala…" list="dest-names" autocomplete="off" id="home-q" data-suggest></label>
+        <label>Region<select name="region" id="home-region"><option value="">Anywhere</option>{% for r in regions %}<option>{{ r }}</option>{% endfor %}</select></label>
+        <button type="submit">Search</button>
+      </form>
+      <datalist id="dest-names">{% for n in dest_names %}<option value="{{ n }}">{% endfor %}</datalist>
+      <div class="chips" aria-label="Browse by type">
+        {% for value, label in categories %}<a href="{% url 'destination-list' %}?category={{ value }}">{{ label }}</a>{% endfor %}
+      </div>
+    </div>
+    <div class="hero-art">
+      <svg viewBox="0 0 500 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Plane flying over a coastline at sunset">
+        <defs><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d6fb6"/><stop offset=".55" stop-color="#f29e6d"/><stop offset="1" stop-color="#ffe1b8"/></linearGradient>
+        <linearGradient id="hw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b8fb0"/><stop offset="1" stop-color="#0b4f6c"/></linearGradient></defs>
+        <rect width="500" height="400" fill="url(#hs)"/>
+        <circle cx="330" cy="235" r="60" fill="#ffd9a0"/><circle cx="330" cy="235" r="90" fill="#ffd9a0" opacity=".25"/>
+        <path d="M0 230 L80 170 L140 210 L220 150 L300 220 L360 190 L500 240 V400 H0Z" fill="#7b5a8c" opacity=".55"/>
+        <path d="M0 262 Q130 248 250 262 T500 258 V400 H0Z" fill="url(#hw)"/>
+        <path d="M30 284 h90 M200 296 h120 M380 280 h70 M90 320 h140" stroke="#ffd9a0" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+        <path d="M0 340 Q120 310 260 334 T500 326 V400 H0Z" fill="#f2d39d"/>
+        <path d="M70 336 Q76 270 92 228" stroke="#5a3a1e" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <path d="M92 228 q-40 -8 -62 16 q32 -8 62 -16 q-16 -36 -50 -40 q30 14 50 40 q12 -38 46 -48 q-34 16 -46 48 q40 -10 60 14 q-30 -4 -60 -14z" fill="#1f6e4a"/>
+        <g transform="translate(250 92) rotate(-12)"><path d="M-70 0 Q0 -10 70 -2 Q80 0 70 4 Q0 10 -70 4z" fill="#fff"/><path d="M-8 0 L-40 -40 L-26 -40 L18 -2z M-8 4 L-34 36 L-20 36 L16 6z" fill="#e8eef4"/><path d="M-66 0 L-80 -22 L-70 -22 L-52 0z" fill="#e2412f"/><g fill="#0e1c2b" opacity=".6"><circle cx="30" cy="1" r="2"/><circle cx="20" cy="1" r="2"/><circle cx="10" cy="1" r="2"/><circle cx="0" cy="1" r="2"/><circle cx="-10" cy="1" r="2"/></g></g>
+        <path d="M120 112 q60 -10 110 -16" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-dasharray="6 6" fill="none"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><h2>Popular destinations</h2><p class="muted">Hand-picked by our specialists. Prices are per person and include hotel and transfers.</p></div>
+      <a class="btn ghost" href="{% url 'destination-list' %}">See all destinations</a>
+    </div>
+    <div class="grid-cards">{% for d in featured %}{% include "tours/_card.html" %}{% empty %}<p class="muted">No destinations yet. Add some in the admin.</p>{% endfor %}</div>
+  </div>
+</section>
+
+<section class="band white">
+  <div class="wrap">
+    <h2>Why book with {{ SITE_NAME }}</h2>
+    <div class="why" style="margin-top:18px">
+      <div><h3>Real people, 24/7</h3><p>Every booking is checked by a travel specialist who calls you to confirm details, so you are never left with an automated reply.</p></div>
+      <div><h3>No hidden fees</h3><p>The price you see is per person with taxes shown separately before you pay anything. Your agent confirms the final total first.</p></div>
+      <div><h3>Your data stays safe</h3><p>Secure forms, and card details are only ever entered on our payment provider's page, never stored by us.</p></div>
+    </div>
+  </div>
+</section>
+
+{% if routes %}
+<section class="band" id="flights">
+  <div class="wrap">
+    <div class="sec-head"><div><h2>Need flights too?</h2><p class="muted">Compare fares on popular routes and get a callback from an agent.</p></div></div>
+    <div class="routes">{% for r in routes %}<a href="{{ r.get_absolute_url }}">{{ r.origin.city }} → {{ r.destination.city }}</a>{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

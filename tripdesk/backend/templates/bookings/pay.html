@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Complete booking {{ b.reference }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+{% block content %}
+<section class="wrap narrow">
+  <h1>Review &amp; pay — {{ b.reference }}</h1>
+  {% if b.status != "payment_pending" %}
+    <p class="alert">This booking is <strong>{{ b.get_status_display }}</strong>.</p>
+  {% else %}
+  <div class="itinerary">
+    {% for s in offer.segments %}
+      <div class="seg"><strong>{{ s.flight_number }}</strong> {{ s.origin }} → {{ s.destination }}<br><span class="muted">Departs {{ s.depart_at|slice:":10" }} at {{ s.depart_at|slice:"11:16" }} UTC</span></div>
+    {% endfor %}
+    <p>{{ offer.carrier_name }} · {{ offer.cabin|title }} · {{ offer.baggage }} · {% if offer.refundable %}Refundable{% else %}Non-refundable{% endif %}</p>
+  </div>
+  <h2>Passengers</h2>
+  <ul>{% for p in b.passengers.all %}<li>{{ p.title }} {{ p.first_name }} {{ p.last_name }} ({{ p.pax_type }})</li>{% endfor %}</ul>
+  <table class="price">
+    <tr><td>Airfare</td><td>{{ b.currency }} {{ b.customer_fare }}</td></tr>
+    <tr><td>Taxes &amp; airline fees</td><td>{{ b.currency }} {{ b.taxes }}</td></tr>
+    <tr><td>Agency service fee</td><td>{{ b.currency }} {{ b.service_fee }}</td></tr>
+    <tr class="total"><td>Total charged</td><td>{{ b.currency }} {{ b.total }}</td></tr>
+  </table>
+  <p class="muted">Fare held until {{ b.hold_expires_at|date:"M j, H:i" }} UTC. Card details are entered on our payment provider's secure page — we never see or store them.</p>
+  <form method="post">{% csrf_token %}<button type="submit">Pay {{ b.currency }} {{ b.total }} securely</button></form>
+  {% endif %}
+</section>
+{% endblock %}

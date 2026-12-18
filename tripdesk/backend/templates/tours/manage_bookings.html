@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}All bookings · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<section class="band" style="padding-top:20px">
+  <div class="wrap">
+    <div class="sec-head" style="margin-bottom:0">
+      <div><h1 style="margin:0">All bookings</h1><p class="muted">Every booking made on the website. Signed in as {{ user.get_username }}.</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn ghost" href="?{{ querystring }}{% if querystring %}&{% endif %}export=csv">Export CSV</a><a class="btn ghost" href="/admin/tours/travelbooking/">Open in admin</a></div>
+    </div>
+    <div class="stats">
+      <div><span class="muted small">Total bookings</span><b>{{ stats.total }}</b></div>
+      <div><span class="muted small">Awaiting confirmation</span><b style="color:var(--warn)">{{ stats.received }}</b></div>
+      <div><span class="muted small">Cancellation requests</span><b style="color:var(--fin-d)">{{ stats.cancel_requests }}</b></div>
+      <div><span class="muted small">Upcoming trips</span><b>{{ stats.upcoming }}</b></div>
+      <div><span class="muted small">Travellers</span><b>{{ stats.travellers|default:0 }}</b></div>
+      <div><span class="muted small">Estimated value</span><b>${{ stats.value|default:0|floatformat:"0g" }}</b></div>
+    </div>
+    <form class="toolbar" method="get">
+      <label>Search<input type="search" name="q" value="{{ request.GET.q }}" maxlength="100" placeholder="Reference, name, email, phone or destination" id="m-q"></label>
+      <label>Status<select name="status" id="m-status"><option value="">All</option>{% for v, l in statuses %}<option value="{{ v }}" {% if request.GET.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+      <label>Travel date<select name="when" id="m-when"><option value="">Any</option><option value="upcoming" {% if request.GET.when == "upcoming" %}selected{% endif %}>Upcoming</option><option value="past" {% if request.GET.when == "past" %}selected{% endif %}>Past</option></select></label>
+      <button type="submit">Filter</button>
+      <a class="btn ghost" href="{% url 'manage-bookings' %}">Reset</a>
+    </form>
+    <p class="muted" style="margin:14px 0 8px">{{ page.paginator.count }} booking{{ page.paginator.count|pluralize }}</p>
+    <div class="scroll">
+      <table class="table">
+        <thead><tr><th>Reference</th><th>Customer</th><th>Destination</th><th>Travel date</th><th>Travellers</th><th>Est. total</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        {% for b in page %}
+          <tr>
+            <td><a href="{% url 'manage-booking-detail' b.reference %}"><b>{{ b.reference }}</b></a><br><span class="small muted">{{ b.created_at|date:"j M, H:i" }}</span></td>
+            <td class="wrap-cell">{{ b.full_name }}<br><span class="small muted">{{ b.email }}{% if b.phone %}<br>{{ b.phone }}{% endif %}</span></td>
+            <td class="wrap-cell">{{ b.destination_name }}</td>
+            <td>{{ b.travel_date|date:"j M Y" }}</td>
+            <td>{{ b.travellers }}</td>
+            <td>{{ b.currency }} {{ b.estimated_total|floatformat:"0g" }}</td>
+            <td><span class="badge {{ b.status }}">{{ b.get_status_display }}</span></td>
+            <td><a class="btn ghost" style="min-height:38px;padding:0 14px;font-size:14px" href="{% url 'manage-booking-detail' b.reference %}">Manage</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8" style="text-align:center;padding:30px" class="muted">No bookings match these filters.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if page.has_other_pages %}
+    <nav class="pager" aria-label="Pages">
+      {% if page.has_previous %}<a href="?{{ querystring }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
+      <span class="on">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a href="?{{ querystring }}&page={{ page.next_page_number }}">Next</a>{% endif %}
+    </nav>
+    {% endif %}
+    <div class="dash-row">
+      <div class="panel"><h3>New bookings per week</h3><p class="small muted" style="margin:0">Last 8 weeks, this week in red</p>
+        <div class="trend" role="img" aria-label="Bookings per week: {% for w in trend %}{{ w.label }} {{ w.count }}{% if not forloop.last %}, {% endif %}{% endfor %}">
+          {% for w in trend %}<div><b>{{ w.count }}</b><i style="height:{{ w.pct }}%"></i><span>{{ w.label }}</span></div>{% endfor %}
+        </div></div>
+      <div class="panel"><h3>Most booked destinations</h3><ul class="top-dest">{% for t in top %}<li><span>{{ t.destination_name }}</span><b>{{ t.n }}</b></li>{% empty %}<li class="muted">No bookings yet.</li>{% endfor %}</ul></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ meta.title|default:SITE_NAME }}{% endblock %}</title>
+  {% if meta %}
+  <meta name="description" content="{{ meta.description }}">
+  <link rel="canonical" href="{{ meta.canonical }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ SITE_NAME }}">
+  <meta property="og:title" content="{{ meta.title }}">
+  <meta property="og:description" content="{{ meta.description }}">
+  <meta property="og:url" content="{{ meta.canonical }}">
+  <meta name="twitter:card" content="summary_large_image">
+  {% endif %}
+  {% if robots_noindex %}<meta name="robots" content="noindex,follow">{% endif %}
+  {% block robots %}{% endblock %}
+  <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+  <link rel="preload" href="{% static 'fonts/barlow-latin-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'fonts/fonts.css' %}">
+  <link rel="stylesheet" href="{% static 'site.css' %}">
+  <meta name="theme-color" content="#0e1c2b">
+  {{ jsonld }}
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="disclosure" role="note">{{ SITE_NAME }} is an independent travel agency and is not an airline. All fees are shown before you pay.</div>
+  <header class="site-head">
+    <div class="wrap head-row">
+      <a href="/" class="brand" aria-label="{{ SITE_NAME }} home">
+        <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0e1c2b"/><path d="M6 18 26 9l-6 15-4-6-6 2z" fill="#e2412f"/><path d="M16 18l4-9" stroke="#fff" stroke-width="1.6"/></svg>
+        {{ SITE_NAME }}
+      </a>
+      <nav class="main-nav" aria-label="Main">
+        {% with p=request.path %}
+        <a href="/" {% if p == "/" %}aria-current="page"{% endif %}>Home</a>
+        <a href="{% url 'destination-list' %}" {% if "/destinations/" in p %}aria-current="page"{% endif %}>Destinations</a>
+        <a href="{% url 'book' %}" {% if p == "/book/" %}aria-current="page"{% endif %}>Book a trip</a>
+        <a href="{% url 'my-booking' %}" {% if p == "/my-booking/" or "/book/confirmation/" in p %}aria-current="page"{% endif %}>My booking</a>
+        {% if user.is_staff %}<a href="{% url 'manage-bookings' %}" {% if "/manage/" in p %}aria-current="page"{% endif %}>Manage bookings</a>{% endif %}
+        {% endwith %}
+      </nav>
+      <a class="call" href="tel:{{ SUPPORT_PHONE|cut:' '|cut:'('|cut:')'|cut:'-' }}">Call 24/7 · {{ SUPPORT_PHONE }}</a>
+    </div>
+  </header>
+  {% if messages %}<div class="wrap">{% for m in messages %}<p class="flash {{ m.tags }}" role="status">{{ m }}</p>{% endfor %}</div>{% endif %}
+  {% if crumbs %}
+  <nav aria-label="Breadcrumb" class="wrap crumbs">
+    {% for name, url in crumbs %}{% if not forloop.last %}<a href="{{ url }}">{{ name }}</a> <span aria-hidden="true">›</span> {% else %}<span aria-current="page">{{ name }}</span>{% endif %}{% endfor %}
+  </nav>
+  {% endif %}
+  <main id="main">{% block content %}{% endblock %}</main>
+  <footer class="site-foot">
+    <div class="wrap foot-grid">
+      <div><strong>{{ SITE_NAME }}</strong><p>Holidays, flights and tours, planned by real travel specialists in the US and India.</p></div>
+      <div><strong>Explore</strong><a href="{% url 'destination-list' %}">All destinations</a><a href="{% url 'destination-list' %}?category=beach">Beach holidays</a><a href="{% url 'destination-list' %}?region=India">India tours</a></div>
+      <div><strong>Help</strong><a href="{% url 'book' %}">Book a trip</a><a href="{% url 'my-booking' %}">Find my booking</a><span>Call {{ SUPPORT_PHONE }}</span><a href="/sitemap.xml">Sitemap</a></div>
+    </div>
+    <p class="wrap legal">© {% now "Y" %} {{ SITE_NAME }}. Destinations and prices on this site are sample data for demonstration.</p>
+  </footer>
+  <script src="{% static 'lead-form.js' %}" defer></script>
+  <script src="{% static 'search-suggest.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

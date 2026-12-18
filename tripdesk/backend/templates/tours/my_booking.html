@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="band" style="padding-top:16px">
+  <div class="wrap narrow">
+    <h1>Find your booking</h1>
+    <p class="muted">Enter the reference from your confirmation email and the email address you booked with.</p>
+    <form method="post" class="panel" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+      <div class="form-grid" style="margin-top:10px">
+        {% for f in form %}<div class="{% if f.errors %}field-error{% endif %}"><label for="{{ f.id_for_label }}">{{ f.label }}{{ f }}</label>{{ f.errors }}</div>{% endfor %}
+      </div>
+      <button type="submit" style="margin-top:16px">Find my booking</button>
+    </form>
+    <p class="small muted" style="margin-top:14px">Lost your reference? Call {{ SUPPORT_PHONE }} and we'll find it for you.</p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load static %}
+{% block content %}
+<section class="wrap">
+  <div class="detail-hero">{% include "tours/_art.html" %}</div>
+  <div class="two-col">
+    <article>
+      <h1>{{ d.name }}, {{ d.country }}</h1>
+      <p style="font-size:19px;margin-top:0">{{ d.tagline }}</p>
+      <div class="facts">
+        <div><span class="muted small">From, per person</span><b>{{ d.currency }} {{ d.price_from|floatformat:"0g" }}</b></div>
+        <div><span class="muted small">Trip length</span><b>{{ d.duration_days }} days</b></div>
+        <div><span class="muted small">Type</span><b>{{ d.get_category_display }}</b></div>
+        <div><span class="muted small">Region</span><b>{{ d.region }}</b></div>
+      </div>
+      <div class="prose">{{ d.description|linebreaks }}</div>
+      {% if d.highlights %}<h2>Highlights</h2><ul class="highlights">{% for h in d.highlights %}<li>{{ h }}</li>{% endfor %}</ul>{% endif %}
+      {% if d.best_time %}<h2>Best time to visit</h2><p>{{ d.best_time }}</p>{% endif %}
+      <h2>What's included</h2>
+      <div class="incl">
+        <div><h3>Included</h3><ul class="yes">{% for i in d.included %}<li>{{ i }}</li>{% endfor %}</ul></div>
+        <div><h3>Not included</h3><ul class="no">{% for i in d.excluded %}<li>{{ i }}</li>{% endfor %}</ul></div>
+      </div>
+      {% if d.nearest_airport %}<p class="small muted">Nearest airport: {{ d.nearest_airport }}. Our agents can add flights from your city to the quote.</p>{% endif %}
+    </article>
+    <aside class="panel sticky" id="book">
+      <h2 style="font-size:30px">Book {{ d.name }}</h2>
+      {% include "tours/_booking_form.html" %}
+    </aside>
+  </div>
+</section>
+{% if related %}
+<section class="band"><div class="wrap"><h2>You may also like</h2><div class="grid-cards">{% for d in related %}{% include "tours/_card.html" %}{% endfor %}</div></div></section>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'booking-form.js' %}" defer></script>{% endblock %}

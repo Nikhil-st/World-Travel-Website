@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Booking {{ b.reference }} received · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<section class="band">
+  <div class="wrap narrow confirm">
+    <div class="tick" aria-hidden="true"><svg width="38" height="38" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h1>{% if b.status == "confirmed" %}Your trip is confirmed, {{ b.full_name.split.0 }}{% elif b.status == "cancelled" %}This booking has been cancelled{% elif b.status == "cancel_requested" %}We're reviewing your cancellation{% else %}Thank you, {{ b.full_name.split.0 }}! Your booking request is in.{% endif %}</h1>
+    <p class="muted" style="margin-inline:auto">Your booking reference</p>
+    <div class="ref">{{ b.reference }}</div>
+    <table class="summary">
+      <tr><th>Destination</th><td>{{ b.destination_name }}</td></tr>
+      <tr><th>Travel date</th><td>{{ b.travel_date|date:"l, j F Y" }}</td></tr>
+      <tr><th>Travellers</th><td>{{ b.travellers }}</td></tr>
+      <tr><th>Name</th><td>{{ b.full_name }}</td></tr>
+      <tr><th>Email</th><td>{{ b.email }}</td></tr>
+      {% if b.phone %}<tr><th>Phone</th><td>{{ b.phone }}</td></tr>{% endif %}
+      {% if b.special_requests %}<tr><th>Special requests</th><td>{{ b.special_requests|linebreaksbr }}</td></tr>{% endif %}
+      <tr><th>Estimated package price</th><td><b>{{ b.currency }} {{ b.estimated_total|floatformat:"2g" }}</b> ({{ b.currency }} {{ b.price_per_person|floatformat:"0g" }} × {{ b.travellers }})</td></tr>
+      <tr><th>Status</th><td><span class="badge {{ b.status }}">{{ b.get_status_display }}</span></td></tr>
+    </table>
+    {% if b.status == "received" %}
+    <h2 style="margin-top:28px">What happens next</h2>
+    <ol class="steps-list">
+      <li>We've emailed a copy of this booking to <b>{{ b.email }}</b>.</li>
+      <li>A travel specialist will contact you within 24 hours to confirm availability and the final price.</li>
+      <li>Once you approve, you'll receive a secure payment link and your confirmed itinerary.</li>
+    </ol>
+    {% endif %}
+    {% if b.can_request_cancellation and not user.is_staff %}
+    <details class="cancel-box">
+      <summary>Need to cancel this booking?</summary>
+      <form method="post" action="{% url 'cancel-request' b.reference %}">{% csrf_token %}
+        <label for="cancel-reason">Reason (optional)<textarea id="cancel-reason" name="reason" rows="3" maxlength="1000" placeholder="Change of plans, dates no longer work…"></textarea></label>
+        <p class="small muted">A specialist reviews every request and confirms any refund under the supplier's terms within 24 hours.</p>
+        <button type="submit" class="btn ghost">Send cancellation request</button>
+      </form>
+    </details>
+    {% endif %}
+    {% if user.is_staff %}<p class="flash" style="text-align:left">You're viewing this as staff. <a href="{% url 'manage-booking-detail' b.reference %}">Manage this booking</a></p>{% endif %}
+    <div class="actions">
+      <button type="button" onclick="window.print()" class="btn ghost">Print this page</button>
+      <a class="btn" href="{% url 'destination-list' %}">Explore more destinations</a>
+    </div>
+    <p class="small muted" style="margin:18px auto 0">Need to change something? Call {{ SUPPORT_PHONE }} and quote {{ b.reference }}.</p>
+  </div>
+</section>
+{% endblock %}

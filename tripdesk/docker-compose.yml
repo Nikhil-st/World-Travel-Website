@@ -1,0 +1,59 @@
+# One command production-like stack:  docker compose up --build
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: tripdesk
+      POSTGRES_USER: tripdesk
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tripdesk}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tripdesk"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+
+  web:
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://tripdesk:${POSTGRES_PASSWORD:-tripdesk}@db:5432/tripdesk
+      REDIS_URL: redis://redis:6379/0
+      MEDIA_ROOT: /srv/media
+      NUM_PROXIES: "1"
+    volumes: [media:/srv/media]
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
+
+  scheduler:
+    # Frees unpaid fare holds every minute (Celery beat in a larger deployment).
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://tripdesk:${POSTGRES_PASSWORD:-tripdesk}@db:5432/tripdesk
+      REDIS_URL: redis://redis:6379/0
+    command: sh -c "while true; do python manage.py expire_holds; sleep 60; done"
+    depends_on: [web]
+
+  console-build:
+    image: node:20-alpine
+    working_dir: /app
+    volumes: [./frontend:/app, console:/app/dist]
+    command: sh -c "npm ci && npm run build"
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports: ["80:80"]
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - console:/usr/share/nginx/console:ro
+      - media:/srv/media:ro
+    depends_on: [web, console-build]
+
+volumes:
+  media:
+  pgdata:
+  console:
