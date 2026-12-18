@@ -22,11 +22,19 @@ def env_bool(key, default=False):
 
 SECRET_KEY = env("DJANGO_SECRET_KEY", "dev-only-insecure-key-change-me")
 DEBUG = env_bool("DJANGO_DEBUG", True)
-ALLOWED_HOSTS = [h.strip() for h in env("DJANGO_ALLOWED_HOSTS", "*").split(",")]
-CSRF_TRUSTED_ORIGINS = [o for o in env("CSRF_TRUSTED_ORIGINS", "").split(",") if o]
+ALLOWED_HOSTS = [h.strip() for h in env("DJANGO_ALLOWED_HOSTS", "*").split(",") if h.strip()]
+CSRF_TRUSTED_ORIGINS = [o.strip() for o in env("CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
+
+# Hosting platforms (e.g. Render) expose the public hostname; trust it automatically.
+PUBLIC_HOSTNAME = env("RENDER_EXTERNAL_HOSTNAME")
+if PUBLIC_HOSTNAME:
+    if "*" not in ALLOWED_HOSTS and PUBLIC_HOSTNAME not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(PUBLIC_HOSTNAME)
+    if f"https://{PUBLIC_HOSTNAME}" not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(f"https://{PUBLIC_HOSTNAME}")
 
 SITE_NAME = env("SITE_NAME", "World Travel")
-SITE_URL = env("SITE_URL", "http://localhost:8000")
+SITE_URL = env("SITE_URL", f"https://{PUBLIC_HOSTNAME}" if PUBLIC_HOSTNAME else "http://localhost:8000")
 SUPPORT_PHONE = env("SUPPORT_PHONE", "+1 (800) 000-0000")
 
 INSTALLED_APPS = [
@@ -49,6 +57,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # Serves /static/ (and the built React console) when no Nginx sits in front.
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -122,6 +132,18 @@ USE_TZ = True
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+}
+# Built React agent console (frontend/dist) is copied to console_build/console/ in the
+# all-in-one image; WhiteNoise then serves it at /console/ with index.html fallback.
+_CONSOLE_ROOT = BASE_DIR / "console_build"
+if _CONSOLE_ROOT.is_dir():
+    WHITENOISE_ROOT = _CONSOLE_ROOT
+    WHITENOISE_INDEX_FILE = True
+# Without Nginx (single-container hosting), let Django serve uploaded media.
+SERVE_MEDIA = env_bool("SERVE_MEDIA", False)
 MEDIA_URL = "/media/"
 MEDIA_ROOT = Path(env("MEDIA_ROOT", BASE_DIR / "media"))
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
@@ -198,6 +220,7 @@ NUM_PROXIES = int(env("NUM_PROXIES", 0))  # set to 1 behind Nginx so rate limits
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", True)
+    SECURE_REDIRECT_EXEMPT = [r"^healthz$"]  # platform health checks call plain HTTP
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = 60 * 60 * 24 * 365

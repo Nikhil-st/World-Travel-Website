@@ -1,3 +1,4 @@
+import os
 import random
 from datetime import date, timedelta
 from decimal import Decimal
@@ -35,12 +36,15 @@ class Command(BaseCommand):
     def handle(self, *args, **opts):
         admin, _ = User.objects.get_or_create(username="admin", defaults={"role": "admin", "is_staff": True,
                                                                           "is_superuser": True, "email": "admin@example.com"})
-        admin.set_password("WorldTravel@2026")
+        # Public deployments pass their own demo passwords via env so the README defaults stay local-only.
+        admin_password = os.environ.get("DEMO_ADMIN_PASSWORD") or "WorldTravel@2026"
+        agent_password = os.environ.get("DEMO_AGENT_PASSWORD") or "Agent@2026pass"
+        admin.set_password(admin_password)
         admin.save()
         agents = []
         for name in ("priya", "rahul", "sarah"):
             u, _ = User.objects.get_or_create(username=name, defaults={"role": "agent", "first_name": name.title()})
-            u.set_password("Agent@2026pass")
+            u.set_password(agent_password)
             u.save()
             agents.append(u)
 
@@ -95,5 +99,7 @@ class Command(BaseCommand):
 
         seed_destinations()
         seed_bookings()
+        custom = os.environ.get("DEMO_ADMIN_PASSWORD") or os.environ.get("DEMO_AGENT_PASSWORD")
         self.stdout.write(self.style.SUCCESS(
-            "Seeded. Logins: admin / WorldTravel@2026 · agents priya|rahul|sarah / Agent@2026pass"))
+            "Seeded. Logins: admin · agents priya|rahul|sarah (passwords from DEMO_*_PASSWORD env)" if custom
+            else "Seeded. Logins: admin / WorldTravel@2026 · agents priya|rahul|sarah / Agent@2026pass"))
