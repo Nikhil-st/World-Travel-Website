@@ -1,8 +1,14 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="band" style="padding-top:16px">
+<section class="page-head">
   <div class="wrap">
-    <h1>{% if q %}Destinations matching “{{ q }}”{% else %}All destinations{% endif %}</h1>
+    <p class="kicker light">Holiday packages</p>
+    <h1>{% if q %}Destinations matching “{{ q }}”{% else %}Find your perfect holiday{% endif %}</h1>
+    <p>Hotel, transfers and sightseeing in one price, planned and looked after by a real travel specialist.</p>
+  </div>
+</section>
+<section class="band list-band">
+  <div class="wrap">
     <form class="filters" method="get" role="search">
       <label class="q">Search<input type="search" name="q" value="{{ q }}" maxlength="100" placeholder="Destination, country, or type of trip" list="dest-names" autocomplete="off" id="list-q" data-suggest></label>
       <label>Region<select name="region" id="list-region"><option value="">Anywhere</option>{% for r in regions %}<option {% if form.region.value == r %}selected{% endif %}>{{ r }}</option>{% endfor %}</select></label>

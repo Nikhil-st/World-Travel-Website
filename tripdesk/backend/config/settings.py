@@ -33,9 +33,10 @@ if PUBLIC_HOSTNAME:
     if f"https://{PUBLIC_HOSTNAME}" not in CSRF_TRUSTED_ORIGINS:
         CSRF_TRUSTED_ORIGINS.append(f"https://{PUBLIC_HOSTNAME}")
 
-SITE_NAME = env("SITE_NAME", "World Travel")
+SITE_NAME = env("SITE_NAME", "TripDesk")
 SITE_URL = env("SITE_URL", f"https://{PUBLIC_HOSTNAME}" if PUBLIC_HOSTNAME else "http://localhost:8000")
 SUPPORT_PHONE = env("SUPPORT_PHONE", "+1 (800) 000-0000")
+SUPPORT_EMAIL = env("SUPPORT_EMAIL", "help@tripdesk.example")
 
 INSTALLED_APPS = [
     "django.contrib.admin",

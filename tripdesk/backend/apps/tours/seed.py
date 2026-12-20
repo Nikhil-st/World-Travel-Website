@@ -56,7 +56,7 @@ DESTINATIONS = [
      "Palaces, forts and desert camps across Jaipur, Jodhpur and Udaipur.", "October to March",
      ["Amber Fort", "Mehrangarh Fort", "Lake Pichola boat ride", "Thar desert camp"],
      "Heritage hotels in three cities, a private car with driver and guided fort visits."),
-    ("Goa", "India", "India", "beach", 399, 5, "Goa (GOI)", False,
+    ("Goa", "India", "India", "beach", 399, 5, "Goa (GOI)", True,
      "Beaches, Portuguese heritage and great seafood.", "November to February",
      ["Old Goa churches", "Palolem beach", "Spice plantation", "Sunset cruise on the Mandovi"],
      "Four nights at a beach resort with breakfast, a North Goa tour and airport transfers."),
@@ -84,6 +84,8 @@ DESTINATIONS = [
 
 
 def seed_destinations():
+    from .photos import apply_demo_photos
+
     for i, (name, country, region, cat, price, days, airport, featured, tagline, best, hl, desc) in enumerate(DESTINATIONS):
         TravelDestination.objects.update_or_create(
             name=name,
@@ -91,6 +93,7 @@ def seed_destinations():
                           nearest_airport=airport, featured=featured, tagline=tagline, best_time=best,
                           highlights=hl, description=desc, sort_order=i),
         )
+    apply_demo_photos()
 
 
 def seed_bookings(n=40):

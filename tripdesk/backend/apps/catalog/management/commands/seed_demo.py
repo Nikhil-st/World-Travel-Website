@@ -25,7 +25,7 @@ ROUTES = [("JFK", "LHR"), ("JFK", "DEL"), ("LAX", "HNL"), ("ORD", "CUN"), ("JFK"
 GENERIC_FAQS = [
     {"q": "Are there any hidden fees?", "a": "No. Airfare, taxes and our service fee are itemised before you pay."},
     {"q": "Can I change or cancel my ticket?", "a": "Yes — our agents handle changes 24/7 subject to the airline's fare rules."},
-    {"q": "Is World Travel an airline?", "a": "No. We are an independent, accredited travel agency."},
+    {"q": "Are you an airline?", "a": "No. We are an independent travel agency, and we book with the airlines on your behalf."},
 ]
 
 

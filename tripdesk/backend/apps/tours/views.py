@@ -1,6 +1,7 @@
 import csv
 from datetime import date, timedelta
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.core.paginator import Paginator
@@ -21,6 +22,7 @@ from apps.accounts.permissions import IsAdminRole
 from apps.catalog import seo
 from apps.catalog.models import RouteLanding
 
+from . import photos
 from .forms import BookingForm, FindBookingForm, NoteForm, SearchForm, StatusForm
 from .models import BookingNote, EmailLog, TravelBooking, TravelDestination
 from .ratelimit import too_many
@@ -54,8 +56,12 @@ def home(request):
         "categories": TravelDestination.Category.choices,
         "routes": RouteLanding.objects.filter(published=True).select_related("origin", "destination")[:8],
         "search_form": SearchForm(),
-        "meta": seo.meta("World Travel: Holidays, Flights & Tours Booked by Real Experts",
-                         "Explore beach, city, mountain and heritage holidays across India and the world. "
+        "category_photos": photos.CATEGORY_PHOTOS,
+        "service_photos": photos.SERVICE_PHOTOS,
+        "hero_photo": photos.HERO,
+        "destination_count": TravelDestination.objects.filter(is_active=True).count(),
+        "meta": seo.meta(f"{settings.SITE_NAME}: Flights, Holidays & Tours Booked by Real Travel Experts",
+                         "Flights, holidays, hotels and cruises planned by real travel specialists, 24/7. "
                          "Search destinations and book online in minutes.", "/"),
         "jsonld": seo.render_jsonld(seo.organization()),
     })
@@ -122,7 +128,7 @@ def book(request):
         form = BookingForm(initial=initial)
     return render(request, "tours/book.html", {
         "form": form, "crumbs": [("Home", "/"), ("Book a trip", "/book/")],
-        "meta": seo.meta("Book your trip", "Book a holiday with World Travel in a few steps.", "/book/"),
+        "meta": seo.meta("Book your trip", f"Book a holiday with {settings.SITE_NAME} in a few steps.", "/book/"),
     })
 
 
@@ -153,7 +159,7 @@ def my_booking(request):
             form.add_error(None, "We couldn't find a booking with that reference and email. Check both and try again.")
     return render(request, "tours/my_booking.html", {
         "form": form, "robots_noindex": True, "crumbs": [("Home", "/"), ("My booking", "/my-booking/")],
-        "meta": seo.meta("Find your booking", "View or manage a World Travel booking.", "/my-booking/"),
+        "meta": seo.meta("Find your booking", f"View or manage a {settings.SITE_NAME} booking.", "/my-booking/"),
     })
 
 

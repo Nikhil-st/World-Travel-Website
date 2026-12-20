@@ -9,4 +9,5 @@ def site(request):
         "SITE_NAME": settings.SITE_NAME,
         "SITE_URL": settings.SITE_URL,
         "SUPPORT_PHONE": settings.SUPPORT_PHONE,
+        "SUPPORT_EMAIL": settings.SUPPORT_EMAIL,
     }

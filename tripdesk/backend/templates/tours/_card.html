@@ -1,12 +1,17 @@
-<a class="dcard" href="{{ d.get_absolute_url }}">
-  <div class="art">{% include "tours/_art.html" %}<span class="tag">{{ d.get_category_display }}</span></div>
+{% load site_photos %}<a class="dcard" href="{{ d.get_absolute_url }}">
+  <div class="art">
+    {% if d.photo_url %}<img src="{{ d.photo_url|resized:700 }}" srcset="{{ d.photo_url|resized:480 }} 480w, {{ d.photo_url|resized:700 }} 700w, {{ d.photo_url|resized:1000 }} 1000w" sizes="(max-width:640px) 100vw, (max-width:1100px) 50vw, 33vw" alt="{{ d.image_alt|default:d.name }}" loading="lazy" decoding="async" width="700" height="460" onerror="this.nextElementSibling.style.display='block';this.remove()">{% endif %}
+    {% include "tours/_art_svg.html" %}
+    <span class="tag">{{ d.get_category_display }}</span>
+    <span class="dur-pill">{{ d.duration_days }} days</span>
+  </div>
   <div class="body">
+    <span class="where">{{ d.country }}{% if d.region != d.country %} · {{ d.region }}{% endif %}</span>
     <h3>{{ d.name }}</h3>
-    <span class="where">{{ d.country }} · {{ d.region }}</span>
     <p class="tagline">{{ d.tagline }}</p>
     <div class="foot">
       <span class="price"><small>From, per person</small>{{ d.currency }} {{ d.price_from|floatformat:"0g" }}</span>
-      <span class="dur">{{ d.duration_days }} days</span>
+      <span class="view">View trip <span aria-hidden="true">→</span></span>
     </div>
   </div>
 </a>

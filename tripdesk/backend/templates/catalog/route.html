@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="hero">
+<section class="seo-hero">
   <h1>Cheap flights from {{ r.origin.city }} to {{ r.destination.city }}</h1>
   {% if cheapest %}<p class="price-hint">Fares from <strong>${{ cheapest }}</strong> round the clock — all taxes &amp; fees shown upfront.</p>{% endif %}
 </section>

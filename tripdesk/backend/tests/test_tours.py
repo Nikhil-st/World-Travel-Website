@@ -39,7 +39,9 @@ def test_home_shows_featured_destinations(client, dests):
     assert "Popular destinations" in html
     for d in dests.filter(featured=True):
         assert d.name in html and d.get_absolute_url() in html
-    assert html.count("<h1>") == 1 and '<form class="search-box"' in html
+    assert html.count("<h1") == 1  # one page heading
+    # destination search (Task 1) is on the home page and submits to the destinations list
+    assert 'action="/destinations/" method="get"' in html and 'name="q"' in html
 
 
 def test_destination_detail_page(client, dests):

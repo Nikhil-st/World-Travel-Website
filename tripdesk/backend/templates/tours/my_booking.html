@@ -1,9 +1,14 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="band" style="padding-top:16px">
+<section class="page-head">
   <div class="wrap narrow">
+    <p class="kicker light">Manage your trip</p>
     <h1>Find your booking</h1>
-    <p class="muted">Enter the reference from your confirmation email and the email address you booked with.</p>
+    <p>Enter the reference from your confirmation email and the email address you booked with.</p>
+  </div>
+</section>
+<section class="band lift">
+  <div class="wrap narrow">
     <form method="post" class="panel" novalidate>
       {% csrf_token %}
       {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}

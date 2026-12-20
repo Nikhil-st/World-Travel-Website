@@ -1,56 +1,114 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load site_photos %}
+{% block head %}<link rel="preload" as="image" href="{% photo hero_photo.0 1600 %}" imagesrcset="{% photo hero_photo.0 800 %} 800w, {% photo hero_photo.0 1600 %} 1600w, {% photo hero_photo.0 2200 %} 2200w" imagesizes="100vw">{% endblock %}
+{% block body_class %}home{% endblock %}
 {% block content %}
-<section class="hero-band">
-  <div class="wrap hero-grid">
-    <div>
-      <h1>Find your next trip, then book it in minutes</h1>
-      <p class="lead">Beaches, cities, mountains and heritage tours across India and the world, planned by real travel specialists.</p>
-      <form class="search-box" action="{% url 'destination-list' %}" method="get" role="search">
-        <label>Where to?<input type="search" name="q" maxlength="100" placeholder="Try Bali, Paris, beach, Kerala…" list="dest-names" autocomplete="off" id="home-q" data-suggest></label>
-        <label>Region<select name="region" id="home-region"><option value="">Anywhere</option>{% for r in regions %}<option>{{ r }}</option>{% endfor %}</select></label>
-        <button type="submit">Search</button>
-      </form>
-      <datalist id="dest-names">{% for n in dest_names %}<option value="{{ n }}">{% endfor %}</datalist>
-      <div class="chips" aria-label="Browse by type">
-        {% for value, label in categories %}<a href="{% url 'destination-list' %}?category={{ value }}">{{ label }}</a>{% endfor %}
+<section class="hero" aria-labelledby="hero-title">
+  <img class="hero-bg" src="{% photo hero_photo.0 1600 %}" srcset="{% photo hero_photo.0 800 %} 800w, {% photo hero_photo.0 1600 %} 1600w, {% photo hero_photo.0 2200 %} 2200w" sizes="100vw" alt="" fetchpriority="high">
+  <div class="wrap hero-inner">
+    <p class="eyebrow">Flights · Holidays · Hotels · Cruises</p>
+    <h1 id="hero-title">Book with a real travel expert, <span>not a chatbot</span></h1>
+    <p class="hero-lead">Search online, then a dedicated specialist finds the best fare, checks every detail and stays with you until you're home.</p>
+
+    <div class="search-card" id="search">
+      <div class="tabs" role="tablist" aria-label="What would you like to book?">
+        <button type="button" role="tab" id="tab-flights" aria-controls="panel-flights" aria-selected="true" data-tab="flights">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0v5l-8 5v2l8-2.5v5.5l-2 1.5V21l3.5-1 3.5 1v-1.5l-2-1.5V13z" fill="currentColor"/></svg>Flights</button>
+        <button type="button" role="tab" id="tab-holidays" aria-controls="panel-holidays" aria-selected="false" tabindex="-1" data-tab="holidays">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9h18a9 9 0 0 0-9-9zm-1 10v7H9v2h6v-2h-2v-7z" fill="currentColor"/></svg>Holidays</button>
+        <button type="button" role="tab" id="tab-stays" aria-controls="panel-stays" aria-selected="false" tabindex="-1" data-tab="stays">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V5h2v9h7V8h6a3 3 0 0 1 3 3v9h-2v-3H5v3zm5-7a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>Hotels</button>
+        <button type="button" role="tab" id="tab-cruises" aria-controls="panel-cruises" aria-selected="false" tabindex="-1" data-tab="cruises">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15h16l-2.5 5h-11zM7 14V8h10v6zm3-8V3h4v3zM2 21.5c2 0 2-1 4-1s2 1 4 1 2-1 4-1 2 1 4 1 2-1 4-1" fill="currentColor" stroke="currentColor" stroke-width=".5"/></svg>Cruises</button>
       </div>
+
+      <!-- Flights: fare request handled by an agent (public lead API) -->
+      <form class="tab-panel" id="panel-flights" role="tabpanel" aria-labelledby="tab-flights" data-hero-lead="flights" novalidate>
+        <div class="trip-type" role="radiogroup" aria-label="Trip type">
+          <label><input type="radio" name="trip" value="round" checked> Round trip</label>
+          <label><input type="radio" name="trip" value="oneway"> One way</label>
+          <label><input type="radio" name="trip" value="multi"> Multi-city</label>
+        </div>
+        <div class="fields f-flights">
+          <label class="fld">From<input name="origin" required maxlength="100" list="place-list" autocomplete="off" placeholder="City or airport, e.g. New York"></label>
+          <button type="button" class="swap" aria-label="Swap origin and destination" data-swap><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-3-3m3 3-3 3M17 17H5l3 3m-3-3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <label class="fld">To<input name="destination" required maxlength="100" list="place-list" autocomplete="off" placeholder="City or airport, e.g. Delhi"></label>
+          <label class="fld">Depart<input type="date" name="depart_date" required data-min-today></label>
+          <label class="fld" data-return>Return<input type="date" name="return_date" data-min-today></label>
+          <label class="fld">Travellers<select name="passengers">{% for n in "123456789" %}<option value="{{ n }}">{{ n }} traveller{{ n|pluralize }}</option>{% endfor %}</select></label>
+          <label class="fld">Cabin<select name="cabin"><option value="ECONOMY">Economy</option><option value="PREMIUM_ECONOMY">Premium economy</option><option value="BUSINESS">Business</option><option value="FIRST">First</option></select></label>
+          <button type="button" class="go" data-next>Search flights</button>
+        </div>
+        {% include "tours/_hero_contact.html" with what="fares" %}
+      </form>
+
+      <!-- Holidays: Task 1 destination search -->
+      <form class="tab-panel" id="panel-holidays" role="tabpanel" aria-labelledby="tab-holidays" action="{% url 'destination-list' %}" method="get" hidden>
+        <div class="fields f-holidays">
+          <label class="fld">Where to?<input type="search" name="q" maxlength="100" placeholder="Try Bali, Paris, beach, Kerala…" autocomplete="off" id="home-q" data-suggest></label>
+          <label class="fld">Region<select name="region" id="home-region"><option value="">Anywhere</option>{% for r in regions %}<option>{{ r }}</option>{% endfor %}</select></label>
+          <label class="fld">Type of trip<select name="category"><option value="">Any type</option>{% for value, label in categories %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
+          <button type="submit" class="go">Find holidays</button>
+        </div>
+      </form>
+
+      <!-- Hotels -->
+      <form class="tab-panel" id="panel-stays" role="tabpanel" aria-labelledby="tab-stays" data-hero-lead="stays" novalidate hidden>
+        <div class="fields f-stays">
+          <label class="fld">City or hotel<input name="destination" required maxlength="100" list="place-list" autocomplete="off" placeholder="e.g. London, Dubai Marina"></label>
+          <label class="fld">Check-in<input type="date" name="depart_date" required data-min-today></label>
+          <label class="fld">Check-out<input type="date" name="return_date" required data-min-today></label>
+          <label class="fld">Guests<select name="passengers">{% for n in "123456789" %}<option value="{{ n }}" {% if n == "2" %}selected{% endif %}>{{ n }} guest{{ n|pluralize }}</option>{% endfor %}</select></label>
+          <label class="fld">Rooms<select name="rooms">{% for n in "12345" %}<option value="{{ n }}">{{ n }} room{{ n|pluralize }}</option>{% endfor %}</select></label>
+          <button type="button" class="go" data-next>Search hotels</button>
+        </div>
+        {% include "tours/_hero_contact.html" with what="hotel options" %}
+      </form>
+
+      <!-- Cruises -->
+      <form class="tab-panel" id="panel-cruises" role="tabpanel" aria-labelledby="tab-cruises" data-hero-lead="cruises" novalidate hidden>
+        <div class="fields f-cruises">
+          <label class="fld">Cruise region<select name="destination" required><option value="">Choose a region</option><option>Caribbean</option><option>Bahamas</option><option>Mediterranean</option><option>Alaska</option><option>Northern Europe</option><option>Asia</option><option>Middle East</option></select></label>
+          <label class="fld">Sailing from<input type="date" name="depart_date" required data-min-today></label>
+          <label class="fld">Length<select name="nights"><option>3–5 nights</option><option selected>6–9 nights</option><option>10+ nights</option></select></label>
+          <label class="fld">Guests<select name="passengers">{% for n in "123456" %}<option value="{{ n }}" {% if n == "2" %}selected{% endif %}>{{ n }} guest{{ n|pluralize }}</option>{% endfor %}</select></label>
+          <button type="button" class="go" data-next>Find cruises</button>
+        </div>
+        {% include "tours/_hero_contact.html" with what="cruise options" %}
+      </form>
+      <datalist id="place-list">{% for p in place_suggestions %}<option value="{{ p }}">{% endfor %}</datalist>
     </div>
-    <div class="hero-art">
-      <svg viewBox="0 0 500 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Plane flying over a coastline at sunset">
-        <defs><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d6fb6"/><stop offset=".55" stop-color="#f29e6d"/><stop offset="1" stop-color="#ffe1b8"/></linearGradient>
-        <linearGradient id="hw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b8fb0"/><stop offset="1" stop-color="#0b4f6c"/></linearGradient></defs>
-        <rect width="500" height="400" fill="url(#hs)"/>
-        <circle cx="330" cy="235" r="60" fill="#ffd9a0"/><circle cx="330" cy="235" r="90" fill="#ffd9a0" opacity=".25"/>
-        <path d="M0 230 L80 170 L140 210 L220 150 L300 220 L360 190 L500 240 V400 H0Z" fill="#7b5a8c" opacity=".55"/>
-        <path d="M0 262 Q130 248 250 262 T500 258 V400 H0Z" fill="url(#hw)"/>
-        <path d="M30 284 h90 M200 296 h120 M380 280 h70 M90 320 h140" stroke="#ffd9a0" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
-        <path d="M0 340 Q120 310 260 334 T500 326 V400 H0Z" fill="#f2d39d"/>
-        <path d="M70 336 Q76 270 92 228" stroke="#5a3a1e" stroke-width="8" fill="none" stroke-linecap="round"/>
-        <path d="M92 228 q-40 -8 -62 16 q32 -8 62 -16 q-16 -36 -50 -40 q30 14 50 40 q12 -38 46 -48 q-34 16 -46 48 q40 -10 60 14 q-30 -4 -60 -14z" fill="#1f6e4a"/>
-        <g transform="translate(250 92) rotate(-12)"><path d="M-70 0 Q0 -10 70 -2 Q80 0 70 4 Q0 10 -70 4z" fill="#fff"/><path d="M-8 0 L-40 -40 L-26 -40 L18 -2z M-8 4 L-34 36 L-20 36 L16 6z" fill="#e8eef4"/><path d="M-66 0 L-80 -22 L-70 -22 L-52 0z" fill="#e2412f"/><g fill="#0e1c2b" opacity=".6"><circle cx="30" cy="1" r="2"/><circle cx="20" cy="1" r="2"/><circle cx="10" cy="1" r="2"/><circle cx="0" cy="1" r="2"/><circle cx="-10" cy="1" r="2"/></g></g>
-        <path d="M120 112 q60 -10 110 -16" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-dasharray="6 6" fill="none"/>
-      </svg>
-    </div>
+  </div>
+</section>
+
+<section class="trust" aria-label="Why travellers choose us">
+  <div class="wrap trust-row">
+    <div><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7v3H4a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h3v-8H7V9a5 5 0 0 1 10 0v3h-.01v8H14v2h4a3 3 0 0 0 3-3v-1a2 2 0 0 0 1-1.7V14a2 2 0 0 0-2-2h-1V9a7 7 0 0 0-7-7z" fill="currentColor"/></svg><p><b>24/7 live specialists</b>Real people in the US and India, day and night</p></div>
+    <div><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4z" fill="currentColor"/></svg><p><b>Secure payments</b>Card details only on the payment provider's page</p></div>
+    <div><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v4H4zm0 6h10v4H4zm0 6h16v4H4z" fill="currentColor"/></svg><p><b>No hidden fees</b>Fare, taxes and service fee itemised up front</p></div>
+    <div><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 8 8h-2a6 6 0 1 1-1.8-4.3L13 11h7V4l-2.4 2.4A8 8 0 0 0 12 4z" fill="currentColor"/></svg><p><b>Help after booking</b>Changes, refunds and schedule changes handled for you</p></div>
   </div>
 </section>
 
 <section class="band">
   <div class="wrap">
     <div class="sec-head">
-      <div><h2>Popular destinations</h2><p class="muted">Hand-picked by our specialists. Prices are per person and include hotel and transfers.</p></div>
-      <a class="btn ghost" href="{% url 'destination-list' %}">See all destinations</a>
+      <div><p class="kicker">Holiday packages</p><h2>Popular destinations</h2><p class="muted">Hand-picked by our specialists. Prices are per person and include hotel and transfers.</p></div>
+      <a class="btn ghost" href="{% url 'destination-list' %}">All {{ destination_count }} destinations</a>
     </div>
     <div class="grid-cards">{% for d in featured %}{% include "tours/_card.html" %}{% empty %}<p class="muted">No destinations yet. Add some in the admin.</p>{% endfor %}</div>
   </div>
 </section>
 
-<section class="band white">
+<section class="band tint">
   <div class="wrap">
-    <h2>Why book with {{ SITE_NAME }}</h2>
-    <div class="why" style="margin-top:18px">
-      <div><h3>Real people, 24/7</h3><p>Every booking is checked by a travel specialist who calls you to confirm details, so you are never left with an automated reply.</p></div>
-      <div><h3>No hidden fees</h3><p>The price you see is per person with taxes shown separately before you pay anything. Your agent confirms the final total first.</p></div>
-      <div><h3>Your data stays safe</h3><p>Secure forms, and card details are only ever entered on our payment provider's page, never stored by us.</p></div>
+    <div class="sec-head"><div><p class="kicker">Find your kind of trip</p><h2>Explore by experience</h2></div></div>
+    <div class="experiences">
+      {% for value, label in categories %}
+      <a class="exp" href="{% url 'destination-list' %}?category={{ value }}">
+        {% with pid=category_photos|get_item:value %}<img src="{% photo pid 700 %}" srcset="{% photo pid 450 %} 450w, {% photo pid 700 %} 700w, {% photo pid 1000 %} 1000w" sizes="(max-width:700px) 50vw, 20vw" alt="" loading="lazy" decoding="async" width="700" height="900">{% endwith %}
+        <span>{{ label }}<small>Explore →</small></span>
+      </a>
+      {% endfor %}
     </div>
   </div>
 </section>
@@ -58,9 +116,78 @@
 {% if routes %}
 <section class="band" id="flights">
   <div class="wrap">
-    <div class="sec-head"><div><h2>Need flights too?</h2><p class="muted">Compare fares on popular routes and get a callback from an agent.</p></div></div>
-    <div class="routes">{% for r in routes %}<a href="{{ r.get_absolute_url }}">{{ r.origin.city }} → {{ r.destination.city }}</a>{% endfor %}</div>
+    <div class="sec-head">
+      <div><p class="kicker">Flights</p><h2>Popular flight routes</h2><p class="muted">Compare fares on routes our travellers book most, then get a callback with the best options.</p></div>
+    </div>
+    <div class="route-grid">
+      {% for r in routes %}
+      <a class="route" href="{{ r.get_absolute_url }}">
+        <span class="r-codes"><b>{{ r.origin.iata }}</b><i aria-hidden="true"><svg width="40" height="14" viewBox="0 0 40 14"><path d="M1 7h34" stroke="currentColor" stroke-dasharray="3 3"/><path d="M30 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></i><b>{{ r.destination.iata }}</b></span>
+        <span class="r-cities">{{ r.origin.city }} to {{ r.destination.city }}</span>
+        <span class="r-cta">Compare fares <span aria-hidden="true">→</span></span>
+      </a>
+      {% endfor %}
+    </div>
   </div>
 </section>
 {% endif %}
+
+<section class="band tint">
+  <div class="wrap">
+    <div class="sec-head"><div><p class="kicker">One agency, one itinerary</p><h2>More than flights</h2><p class="muted">Put flights, hotels, cruises and car rental on a single booking, with a single specialist and one invoice.</p></div></div>
+    <div class="services">
+      <a class="svc svc-lg" href="/?tab=flights#search" data-tab-link="flights"><img src="{% photo service_photos.flights 1100 %}" alt="" loading="lazy" decoding="async" width="1100" height="700"><span><b>Flights</b>Round-trip, one-way, multi-city and group fares from every major airline.</span></a>
+      <a class="svc" href="{% url 'destination-list' %}"><img src="{% photo service_photos.holidays 700 %}" alt="" loading="lazy" decoding="async" width="700" height="500"><span><b>Holiday packages</b>Hotel, transfers and sightseeing in one price.</span></a>
+      <a class="svc" href="/?tab=stays#search" data-tab-link="stays"><img src="{% photo service_photos.stays 700 %}" alt="" loading="lazy" decoding="async" width="700" height="500"><span><b>Hotels</b>Resorts, city hotels and villas worldwide.</span></a>
+      <a class="svc" href="/?tab=cruises#search" data-tab-link="cruises"><img src="{% photo service_photos.cruises 700 %}" alt="" loading="lazy" decoding="async" width="700" height="500"><span><b>Cruises</b>Caribbean, Mediterranean, Alaska and more.</span></a>
+      <a class="svc" href="tel:{{ SUPPORT_PHONE|cut:' '|cut:'('|cut:')'|cut:'-' }}"><img src="{% photo service_photos.cars 700 %}" alt="" loading="lazy" decoding="async" width="700" height="500"><span><b>Car rental</b>Add a car at your destination, call to book.</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="sec-head center"><div><p class="kicker">Simple from start to finish</p><h2>How booking with us works</h2></div></div>
+    <ol class="how">
+      <li><span class="how-n">1</span><h3>Search or call</h3><p>Tell us where and when, online or by phone. No account needed.</p></li>
+      <li><span class="how-n">2</span><h3>Get options from a specialist</h3><p>Your agent compares fares and packages and explains every rule before you decide.</p></li>
+      <li><span class="how-n">3</span><h3>Pay securely and travel</h3><p>Pay through a secure link, get your itinerary by email, and call us anytime on the trip.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band navy">
+  <div class="wrap advantage">
+    <div>
+      <p class="kicker light">Why use a travel agent?</p>
+      <h2>A person who knows your trip, when it matters</h2>
+      <p>Online tools are fine until a flight is cancelled at midnight. With {{ SITE_NAME }} you have a named specialist and a 24/7 line to someone who can fix it.</p>
+      <a class="btn" href="tel:{{ SUPPORT_PHONE|cut:' '|cut:'('|cut:')'|cut:'-' }}">Speak to a specialist</a>
+    </div>
+    <ol class="adv-list">
+      <li><b>One named specialist</b><span>The same person handles your booking from quote to return.</span></li>
+      <li><b>Complex trips made simple</b><span>Multi-city, open-jaw, group travel and unaccompanied minors.</span></li>
+      <li><b>Itemised, honest pricing</b><span>You see airfare, taxes and our fee separately before paying.</span></li>
+      <li><b>Changes handled for you</b><span>Date changes, refunds and airline schedule changes after ticketing.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap faq-wrap">
+    <div>
+      <p class="kicker">Questions</p>
+      <h2>Frequently asked questions</h2>
+      <p class="muted">Can't find what you need? Call {{ SUPPORT_PHONE }} or email {{ SUPPORT_EMAIL }}, any time.</p>
+    </div>
+    <div class="faq">
+      <details open><summary>Do I pay anything when I send a request?</summary><p>No. Searching and booking requests are free. A specialist confirms availability and the final price first, and you pay only after you approve it, through a secure payment link.</p></details>
+      <details><summary>Are you an airline?</summary><p>No. {{ SITE_NAME }} is an independent travel agency. We book flights, hotels and cruises with suppliers on your behalf and look after the booking afterwards.</p></details>
+      <details><summary>Can you change or cancel my booking?</summary><p>Yes. Call us or use "Find my booking". We handle changes and refunds under the airline's or supplier's fare rules and tell you any cost before making a change.</p></details>
+      <details><summary>Are there hidden fees?</summary><p>No. Airfare, taxes and our service fee are listed separately before you pay, and the total you approve is the total you're charged.</p></details>
+      <details><summary>How do I find my booking?</summary><p>Use "My booking" with the reference from your confirmation email and the email address you booked with.</p></details>
+      <details><summary>Is my payment information safe?</summary><p>Card details are entered only on our payment provider's secure page. We never see or store your full card number.</p></details>
+    </div>
+  </div>
+</section>
 {% endblock %}
